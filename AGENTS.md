@@ -46,8 +46,8 @@ IntegradorHub/
 
 ### Build e Deploy
 
-- **Build:** `cd backend; .\mvnw.cmd clean package` → `backend/target/IntegradorHub-1.0.jar` (executable JAR ~26MB)
-- **Execução manual:** `java -jar backend/target/IntegradorHub-1.0.jar`
+- **Build:** `cd backend; .\mvnw.cmd clean package` → `backend/target/IntegradorHub-2.0.0.jar` (executable JAR ~26MB)
+- **Execução manual:** `java -jar backend/target/IntegradorHub-2.0.0.jar`
 - **Deploy local:** `.\scripts\deploy-local.ps1` (build + start + health check)
 - **Serviço Windows (produção):** WinSW via `scripts/install-service.ps1` (registro one-shot) + `scripts/deploy-producao.ps1` (restart + health check)
 - **Servidor de produção:** `C:\AppWeb\IntegradorHub\` (JAR + winsw/ + logs/)

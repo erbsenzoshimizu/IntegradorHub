@@ -80,4 +80,4 @@ Manual: recopiar o JAR anterior sobre `C:\AppWeb\IntegradorHub\IntegradorHub.jar
 - **O que faz:** `mvnw clean package` (JAR) → stop do processo Java anterior → `java -jar` em background → health check no Actuator
 - **URL:** http://localhost:8090/integradorhub/actuator/health
 - **Context root:** `/integradorhub` (definido em `server.servlet.context-path` no `application.properties`)
-- **JAR:** `backend/target/IntegradorHub-1.0.jar`
+- **JAR:** `backend/target/IntegradorHub-2.0.0.jar`
