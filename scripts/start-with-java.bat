@@ -10,7 +10,7 @@ if "%JAVA_VERSION%"=="" set JAVA_VERSION=17
 
 REM Detectar diretório da aplicação
 set APP_DIR=%~dp0..
-set JAR_FILE=%APP_DIR%\target\%APP_NAME%-1.0.jar
+set JAR_FILE=%APP_DIR%\backend\target\%APP_NAME%-1.0.jar
 
 echo Procurando Java %JAVA_VERSION%...
 

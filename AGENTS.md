@@ -6,40 +6,52 @@ Instruções always-on para qualquer tarefa. Skills podem sobrepor diretrizes es
 
 Serviço headless Java 17 (sem UI) que processa arquivos XML de NFC-e e integra pedidos e notas fiscais com o Senior Sapiens via SOAP.
 
-- **Java 17** + **Maven** (fat JAR via Shade plugin)
-- **SOAP/JAX-WS** (SAAJ, `javax.xml.ws:jaxws-api:2.3.1`, `com.sun.xml.ws:jaxws-rt:2.3.3`, `saaj-impl:1.5.2`)
-- **Oracle JDBC** (`ojdbc8:21.9.0.0`)
-- **SLF4J 2.0.9** + **Logback 1.4.11**
-- **Main class:** `br.com.erbs.integradorhub.IntegradorApplication`
+- **Java 17** + **Spring Boot 4.1.0** (Spring Framework 7, executable JAR via `spring-boot-maven-plugin`)
+- **SOAP/JAX-WS** (SAAJ com namespaces Jakarta: `jakarta.xml.soap:jakarta.xml.soap-api:3.0.2`, `jakarta.xml.ws:jakarta.xml.ws-api:4.0.3`, `com.sun.xml.ws:jaxws-rt:4.0.5`)
+- **Oracle JDBC** (`ojdbc8:21.9.0.0`) + **JDBI3** (SQL Object) + **HikariCP** (pool gerenciado pelo Spring)
+- **SLF4J 2.0** + **Logback** (gerenciados pelo Spring Boot BOM)
+- **Spring Scheduling** (`@Scheduled` com `ThreadPoolTaskScheduler` pool de 4 threads)
+- **Main class:** `br.com.erbs.integradorhub.IntegradorApplication` (`@SpringBootApplication`)
 
-### Estrutura de Pacotes
+### Estrutura do Projeto
 
 ```
-br.com.erbs.integradorhub
-├── IntegradorApplication.java   — entry point (shutdown hook + CountDownLatch)
-├── bean/                        — Pedido, PedidoItens, PedidoSerie, Hub
-├── conexao/                     — OracleConnection
-├── dao/                         — DAOs (Pedido, PedidoItens, PedidoSerie, Hub, PedidoErp, NotaFiscalChave, NotaFiscalSaida)
-├── principal/                   — Cancelamento, Inutilizacao, ValidaXMLComXSD (legado)
-├── processador/                 — ProcessadorXml (XML NFC-e)
-├── service/                     — IntegradorService (scheduler 10s), IntegradorPedidoService (pedidos→notas→chaves)
-├── util/                        — ConfigLoader
-├── utilitarios/                 — FileUtil, DataUtil
-└── webservice/                  — WsSapiensBase, WsPedidoErp, WsNotaErp, WebServiceSDE
+IntegradorHub/
+├── backend/                     — Spring Boot 4.1.0
+│   ├── pom.xml
+│   ├── mvnw / mvnw.cmd / .mvn/
+│   ├── src/main/java/br/com/erbs/integradorhub/
+│   │   ├── IntegradorApplication.java   — @SpringBootApplication + @EnableScheduling
+│   │   ├── config/                      — IntegradorConfig (@Bean DataSource, Jdbi, DAOs, TaskScheduler)
+│   │   ├── bean/                        — Pedido, PedidoItens, PedidoSerie, Hub
+│   │   ├── conexao/                     — JdbiFactory (static holder, Jdbi injetado pelo Spring)
+│   │   ├── dao/                         — DAOs JDBI3 (Pedido, PedidoItens, PedidoSerie, Hub, PedidoErp, NotaFiscalChave, NotaFiscalSaida)
+│   │   ├── processador/                 — ProcessadorXml (XML NFC-e)
+│   │   ├── service/                     — IntegradorService (@Service + 4x @Scheduled 10s), IntegradorPedidoService (@Service, 3 ciclos: pedidos→notas→chaves)
+│   │   ├── util/                        — ConfigLoader
+│   │   ├── utilitarios/                 — FileUtil, DataUtil
+│   │   └── webservice/                  — WsSapiensBase, WsPedidoErp, WsNotaErp, WebServiceSDE (SAAJ jakarta.*)
+│   └── src/main/resources/
+│       ├── application.properties       — config Spring Boot (headless, graceful shutdown)
+│       ├── integrador_config.properties — credenciais e configurações de negócio (NUNCA commitar)
+│       └── logback-spring.xml           — pattern com MDC (pedidoId, thread, logger)
+├── scripts/                     — scripts Windows (install/start/stop/remove service)
+└── java/jdk-17/                  — JDK embarcado (ignorado pelo git)
 ```
 
 ### Build e Deploy
 
-- **Build:** `.\mvnw.cmd clean package` → `target/IntegradorHub-1.0.jar` (fat JAR ~13MB)
-- **Execução manual:** `java -jar target/IntegradorHub-1.0.jar`
+- **Build:** `cd backend; .\mvnw.cmd clean package` → `backend/target/IntegradorHub-1.0.jar` (executable JAR ~26MB)
+- **Execução manual:** `java -jar backend/target/IntegradorHub-1.0.jar`
 - **Serviço Windows:** scripts em `scripts/` (install-service.bat, start-service.bat, stop-service.bat, etc.)
 - **JDK embarcado:** `java/jdk-17/` (ignorado pelo git)
 
 ### Configuração
 
-- Arquivo: `src/main/resources/integrador_config.properties` (NUNCA commitar — contém senhas)
+- Arquivo: `backend/src/main/resources/integrador_config.properties` (NUNCA commitar — contém senhas)
 - Suporte a múltiplos ambientes via propriedade `ambiente` (1=produção, 3=teste)
 - `ConfigLoader.get("chave")` busca `chave` + sufixo do ambiente (ex: `sapiensHost3` se ambiente=3)
+- Configuração do Spring Boot em `backend/src/main/resources/application.properties` (separada do `integrador_config.properties`)
 
 ---
 
@@ -96,17 +108,22 @@ Se durante a implementação forem encontrados outros problemas ou oportunidades
 
 ### Conexão com Banco
 
-- Usar `OracleConnection.openConnection()` dentro de try-with-resources.
-- Cada operação de DAO abre e fecha sua própria conexão (padrão existente).
+- O `DataSource` (HikariCP) e o `Jdbi` são beans Spring gerenciados em `IntegradorConfig`.
+- Os DAOs JDBI3 são expostos como beans Spring via `jdbi.onDemand(DAO.class)` e injetados via construtor.
+- `JdbiFactory` é um static holder — o Spring injeta o `Jdbi` via `JdbiFactory.setJdbi()` na inicialização.
+- Código que não é bean Spring (ex: `NotaFiscalSaidaDAO.autorizar`) usa `JdbiFactory.onDemand(DAO.class)`.
+- JDBI `onDemand` libera a conexão automaticamente após cada query.
+- O pool HikariCP é fechado automaticamente pelo Spring no shutdown gracioso.
 - NUNCA deixar conexão aberta ou fechar sem verificar null.
 
 ### SOAP / Web Services
 
-- Usar SAAJ (`SOAPMessage`) para construir requisições — NUNCA usar `StringBuilder` para XML de SOAP.
+- Usar SAAJ (`jakarta.xml.soap.SOAPMessage`) para construir requisições — NUNCA usar `StringBuilder` para XML de SOAP.
 - Usar os helpers de `WsSapiensBase`: `criarMensagem()`, `criarOperacao()`, `addElement()`.
 - Escaping de caracteres especiais é automático via SAAJ.
 - Sempre fechar `SOAPConnection` no `finally`.
 - UTF-8 explícito em todas as operações de XML.
+- Imports Jakarta (`jakarta.xml.soap.*`, `jakarta.xml.ws.*`) — NUNCA usar `javax.xml.soap.*` ou `javax.xml.ws.*`.
 
 ### Logs
 

@@ -4,7 +4,6 @@ import br.com.erbs.integradorhub.bean.Hub;
 import br.com.erbs.integradorhub.bean.Pedido;
 import br.com.erbs.integradorhub.bean.PedidoItens;
 import br.com.erbs.integradorhub.bean.PedidoSerie;
-import br.com.erbs.integradorhub.conexao.JdbiFactory;
 import br.com.erbs.integradorhub.dao.HubDAO;
 import br.com.erbs.integradorhub.dao.NotaFiscalChaveDAO;
 import br.com.erbs.integradorhub.dao.PedidoDAO;
@@ -17,18 +16,20 @@ import br.com.erbs.integradorhub.webservice.WsSapiensBase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Serviço de integração de pedidos e notas fiscais com o Sapiens.
- * Substitui a lógica do FrmIntegrar do ErbsNfce, em modo headless.
+ * Servico de integracao de pedidos e notas fiscais com o Sapiens.
+ * Substitui a logica do FrmIntegrar do ErbsNfce, em modo headless.
  *
- * Ciclo 1: Pedidos TRANSMITIDO → geração de pedido no Sapiens (status FECHADO, numped > 0, numnfv = 0)
- * Ciclo 2: Pedidos FECHADO sem nota → emissão de NFC-e no Sapiens (numnfv > 0)
- * Ciclo 3: Pedidos FECHADO sem chave → busca da chave de acesso em e140ide
+ * Ciclo 1: Pedidos TRANSMITIDO -> geracao de pedido no Sapiens (status FECHADO, numped > 0, numnfv = 0)
+ * Ciclo 2: Pedidos FECHADO sem nota -> emissao de NFC-e no Sapiens (numnfv > 0)
+ * Ciclo 3: Pedidos FECHADO sem chave -> busca da chave de acesso em e140ide
  */
+@Service
 public class IntegradorPedidoService {
 
     private static final Logger logger = LoggerFactory.getLogger(IntegradorPedidoService.class);
@@ -40,17 +41,22 @@ public class IntegradorPedidoService {
     private final PedidoErpDAO pedidoErpDAO;
     private final NotaFiscalChaveDAO notaFiscalChaveDAO;
 
-    public IntegradorPedidoService() {
-        this.pedidoDAO = JdbiFactory.onDemand(PedidoDAO.class);
-        this.pedidoItensDAO = JdbiFactory.onDemand(PedidoItensDAO.class);
-        this.pedidoSerieDAO = JdbiFactory.onDemand(PedidoSerieDAO.class);
-        this.hubDAO = JdbiFactory.onDemand(HubDAO.class);
-        this.pedidoErpDAO = JdbiFactory.onDemand(PedidoErpDAO.class);
-        this.notaFiscalChaveDAO = JdbiFactory.onDemand(NotaFiscalChaveDAO.class);
+    public IntegradorPedidoService(PedidoDAO pedidoDAO,
+                                   PedidoItensDAO pedidoItensDAO,
+                                   PedidoSerieDAO pedidoSerieDAO,
+                                   HubDAO hubDAO,
+                                   PedidoErpDAO pedidoErpDAO,
+                                   NotaFiscalChaveDAO notaFiscalChaveDAO) {
+        this.pedidoDAO = pedidoDAO;
+        this.pedidoItensDAO = pedidoItensDAO;
+        this.pedidoSerieDAO = pedidoSerieDAO;
+        this.hubDAO = hubDAO;
+        this.pedidoErpDAO = pedidoErpDAO;
+        this.notaFiscalChaveDAO = notaFiscalChaveDAO;
     }
 
     /**
-     * Ciclo 1: Processa pedidos transmitidos → gera pedido no Sapiens.
+     * Ciclo 1: Processa pedidos transmitidos -> gera pedido no Sapiens.
      */
     public void processarPedidos() {
         try {

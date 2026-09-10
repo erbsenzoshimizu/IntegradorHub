@@ -8,7 +8,7 @@ set SERVICE_NAME=IntegradorHub
 set SERVICE_DISPLAY=IntegradorHub Service
 set SERVICE_DESCRIPTION="Servico de integracao de documentos NFC-e"
 set JAVA_LOCAL=%APP_DIR%\java\jdk-17\bin\java.exe
-set JAR_FILE=%APP_DIR%\target\IntegradorHub-1.0.jar
+set JAR_FILE=%APP_DIR%\backend\target\IntegradorHub-1.0.jar
 
 echo Verificando arquivos...
 if not exist "%JAVA_LOCAL%" (

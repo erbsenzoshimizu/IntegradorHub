@@ -15,11 +15,13 @@ C:\Desenvolvimento\IntegradorHub\
 │       │   └── ...
 │       ├── lib\
 │       └── ...
+├── backend\                 # Spring Boot 4.1.0
+│   ├── mvnw.cmd
+│   └── target\
+│       └── IntegradorHub-1.0.jar
 ├── scripts\
 │   ├── install-java17.bat   # Instalação automática
 │   └── start-with-java.bat  # Execução com Java local
-├── target\
-│   └── IntegradorHub-1.0.jar
 └── ... (outros arquivos)
 ```
 
@@ -74,8 +76,9 @@ C:\Desenvolvimento\IntegradorHub\java\jdk-17\bin\java.exe -version
 
 ### Compilar e Executar
 ```cmd
-# 1) Compilar com Java 17
-mvn clean package
+### 1) Compilar com Java 17
+cd backend
+mvnw.cmd clean package
 
 # 2) Executar com Java 17 local
 scripts\start-with-java.bat 17

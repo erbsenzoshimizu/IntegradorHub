@@ -32,6 +32,7 @@
     <!-- 4. Reduzir ruído de bibliotecas externas -->
     <logger name="com.sun.xml" level="WARN"/>
     <logger name="javax.xml" level="WARN"/>
+    <logger name="jakarta.xml" level="WARN"/>
 
     <!-- 5. Configuração do logger raiz -->
     <root level="INFO">

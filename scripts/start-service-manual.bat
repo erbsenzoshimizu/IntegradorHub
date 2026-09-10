@@ -6,7 +6,7 @@ echo ========================================
 REM Configurar Java 17 local
 set APP_DIR=%~dp0..
 set JAVA_LOCAL=%APP_DIR%\java\jdk-17\bin\java.exe
-set JAR_FILE=%APP_DIR%\target\IntegradorHub-1.0.jar
+set JAR_FILE=%APP_DIR%\backend\target\IntegradorHub-1.0.jar
 
 echo Verificando arquivos...
 if not exist "%JAVA_LOCAL%" (

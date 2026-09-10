@@ -3,11 +3,11 @@ package br.com.erbs.integradorhub.webservice;
 import br.com.erbs.integradorhub.bean.Pedido;
 import br.com.erbs.integradorhub.bean.PedidoItens;
 import br.com.erbs.integradorhub.bean.PedidoSerie;
+import jakarta.xml.soap.SOAPElement;
+import jakarta.xml.soap.SOAPMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.xml.soap.SOAPElement;
-import javax.xml.soap.SOAPMessage;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.SimpleDateFormat;

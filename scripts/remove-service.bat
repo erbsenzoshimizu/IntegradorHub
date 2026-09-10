@@ -49,7 +49,7 @@ echo Servico removido com sucesso!
 echo ========================================
 echo.
 echo A aplicacao JAR continua disponivel em:
-echo   target\IntegradorHub-1.0.jar
+echo   backend\target\IntegradorHub-1.0.jar
 echo.
 echo Para executar manualmente:
 echo   scripts\start-service-manual.bat

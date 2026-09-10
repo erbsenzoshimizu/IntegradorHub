@@ -13,6 +13,7 @@ echo Versao:
 
 echo.
 echo Compilando versão headless (serviço)...
+cd /d %~dp0..\backend
 .\mvnw.cmd clean package
 
 if %ERRORLEVEL% neq 0 (
@@ -26,7 +27,7 @@ echo ========================================
 echo Compilacao concluida com sucesso!
 echo ========================================
 echo.
-echo JAR gerado: target\IntegradorHub-1.0.jar
+echo JAR gerado: backend\target\IntegradorHub-1.0.jar
 echo Main-Class: br.com.erbs.integradorhub.IntegradorApplication
 echo.
 echo Para testar manualmente:
