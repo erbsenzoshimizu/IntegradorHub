@@ -126,6 +126,8 @@ public class IntegradorPedidoService {
             return;
         }
 
+        atribuirSequenciaSapiens(pedido.getCodigo(), itens);
+
         // Gera pedido no Sapiens
         String retorno = WsPedidoErp.gerarPedidoSapiens(pedido, itens);
         String numPedStr = WsSapiensBase.extrairValorTag(retorno, "numPed");
@@ -234,6 +236,8 @@ public class IntegradorPedidoService {
             return;
         }
 
+        atribuirSequenciaSapiens(pedido.getCodigo(), itens);
+
         List<PedidoSerie> series = buscarSeries(pedido);
 
         // Claim atômico: só prossegue se nenhuma outra instância já estiver emitindo
@@ -314,6 +318,30 @@ public class IntegradorPedidoService {
 
         } catch (Exception e) {
             logger.error("Erro no ciclo de processamento de chaves: {}", e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Atribui sequencia Sapiens (seqIpd) aos itens quando o campo usu_seqipd
+     * do banco estiver zerado ou nulo. Reproduz o comportamento do ErbsNfce
+     * original, que usava um contador incremental (1, 2, 3...) ao iterar os itens.
+     *
+     * <p>Para pedidos novos (Ciclo 1), o usu_seqipd e gravado por
+     * {@link PedidoItensDAO#atualizarItens} apos a geracao no Sapiens, e o
+     * Ciclo 2 le o valor de volta. Para pedidos antigos com usu_seqipd = 0,
+     * o fallback incremental garante que o Sapiens receba uma sequencia valida.</p>
+     */
+    private void atribuirSequenciaSapiens(int pedidoCodigo, List<PedidoItens> itens) {
+        boolean precisaFallback = itens.stream().anyMatch(i -> i.getSequenciaSapiens() == null || i.getSequenciaSapiens() == 0);
+        if (precisaFallback) {
+            int seq = 0;
+            for (PedidoItens item : itens) {
+                if (item.getCodigo() > 0) {
+                    seq++;
+                    item.setSequenciaSapiens(seq);
+                }
+            }
+            logger.info("Pedido {}: sequenciaSapiens atribuida via fallback incremental para {} item(ns)", pedidoCodigo, seq);
         }
     }
 

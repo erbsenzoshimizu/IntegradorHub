@@ -28,7 +28,8 @@ public interface PedidoItensDAO {
                    CASE WHEN usu_pertax > 0 THEN usu_taxacr ELSE usu_preven END AS precovenda,
                    usu_pertax AS taxaper,
                    usu_taxacr AS taxavalor,
-                   usu_vlrtot AS valortotal
+                   usu_vlrtot AS valortotal,
+                   usu_seqipd AS sequenciaSapiens
               FROM usu_thubpedi
              WHERE usu_codemp = :empresa
                AND usu_codlan = :codigo

@@ -49,10 +49,10 @@ public interface PedidoDAO {
     @SqlQuery(SQL_BASE + " AND usu_thubped.usu_tnspro IN ('905HB', '908HB') AND usu_thubped.usu_staped = 'TRANSMITIDO' ORDER BY usu_thubped.usu_codlan")
     List<Pedido> getPedidosTransmitidos();
 
-    @SqlQuery(SQL_BASE + " AND usu_thubped.usu_staped = 'FECHADO' AND usu_thubped.usu_numped > 0 AND (usu_thubped.usu_numnfv IS NULL OR usu_thubped.usu_numnfv = 0) ORDER BY usu_thubped.usu_codlan")
+    @SqlQuery(SQL_BASE + " AND usu_thubped.usu_tnspro IN ('905HB', '908HB') AND usu_thubped.usu_staped = 'FECHADO' AND usu_thubped.usu_numped > 0 AND (usu_thubped.usu_numnfv IS NULL OR usu_thubped.usu_numnfv = 0) AND EXISTS (SELECT 1 FROM e120ped WHERE e120ped.codemp = usu_thubped.usu_codemp AND e120ped.codfil = usu_thub.usu_codfil AND e120ped.numped = usu_thubped.usu_numped AND e120ped.sitped = 1) ORDER BY usu_thubped.usu_codlan")
     List<Pedido> getPedidosFechadosSemNota();
 
-    @SqlQuery(SQL_BASE + " AND usu_thubped.usu_staped = 'FECHADO' AND usu_thubped.usu_numnfv > 0 AND (usu_thubped.usu_chvdoe IS NULL OR usu_thubped.usu_chvdoe = '') ORDER BY usu_thubped.usu_codlan")
+    @SqlQuery(SQL_BASE + " AND usu_thubped.usu_tnspro IN ('905HB', '908HB') AND usu_thubped.usu_staped = 'FECHADO' AND usu_thubped.usu_numnfv > 0 AND (usu_thubped.usu_chvdoe IS NULL OR usu_thubped.usu_chvdoe = '') ORDER BY usu_thubped.usu_codlan")
     List<Pedido> getPedidosFechadosSemChave();
 
     @SqlUpdate("UPDATE usu_thubped SET usu_staped = :status, usu_logerp = :logerp, usu_numped = :pedido, usu_numnfv = :nota, usu_chvdoe = :chave WHERE usu_codlan = :codigo")
