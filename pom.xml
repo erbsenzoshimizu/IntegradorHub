@@ -66,6 +66,25 @@
             <version>21.9.0.0</version>
         </dependency>
 
+        <!-- JDBI3 (SQL Object API — substitui DAOs manuais com JDBC cru) -->
+        <dependency>
+            <groupId>org.jdbi</groupId>
+            <artifactId>jdbi3-core</artifactId>
+            <version>3.54.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jdbi</groupId>
+            <artifactId>jdbi3-sqlobject</artifactId>
+            <version>3.54.0</version>
+        </dependency>
+
+        <!-- HikariCP (pool de conexões — substitui open/close por ciclo) -->
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>5.1.0</version>
+        </dependency>
+
         <!-- SLF4J API (versão atualizada) -->
         <dependency>
             <groupId>org.slf4j</groupId>

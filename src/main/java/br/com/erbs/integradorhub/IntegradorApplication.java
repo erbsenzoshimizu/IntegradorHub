@@ -1,5 +1,6 @@
 package br.com.erbs.integradorhub;
 
+import br.com.erbs.integradorhub.conexao.JdbiFactory;
 import br.com.erbs.integradorhub.service.IntegradorService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -79,7 +80,10 @@ public class IntegradorApplication {
                 logger.error("Erro ao parar serviço", e);
             }
         }
-        
+
+        // Fecha o pool de conexões HikariCP
+        JdbiFactory.close();
+
         // Libera o latch para finalizar a aplicação
         shutdownLatch.countDown();
     }

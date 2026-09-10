@@ -1,145 +1,57 @@
 package br.com.erbs.integradorhub.dao;
 
 import br.com.erbs.integradorhub.bean.Pedido;
-import br.com.erbs.integradorhub.conexao.OracleConnection;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.jdbi.v3.sqlobject.config.RegisterBeanMapper;
+import org.jdbi.v3.sqlobject.customizer.BindBean;
+import org.jdbi.v3.sqlobject.statement.SqlQuery;
+import org.jdbi.v3.sqlobject.statement.SqlUpdate;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 
-public class PedidoDAO {
+/**
+ * Repository de pedidos Hub (usu_thubped) via JDBI3 SQL Object.
+ */
+@RegisterBeanMapper(Pedido.class)
+public interface PedidoDAO {
 
-    private static final Logger logger = LoggerFactory.getLogger(PedidoDAO.class);
+    String SQL_BASE = """
+            SELECT usu_thubped.usu_codlan    AS codigo,
+                   usu_thubped.usu_codemp    AS empresa,
+                   usu_thubped.usu_codfil    AS filial,
+                   usu_thubped.usu_numped    AS pedido,
+                   usu_thubped.usu_codcli    AS cliente,
+                   usu_thubped.usu_datemi    AS emissao,
+                   usu_thubped.usu_numnfv    AS nota,
+                   usu_thubped.usu_codhub    AS hubcodigo,
+                   usu_thubped.usu_codven    AS vendedor,
+                   usu_thubped.usu_codrep    AS representante,
+                   usu_thubped.usu_codpre    AS codigoprevenda,
+                   usu_thubped.usu_codtra    AS codigotransportadora,
+                   usu_thubped.usu_vlrbru    AS valorbruto,
+                   usu_thubped.usu_vlrliq    AS valorliquido,
+                   usu_thubped.usu_codcpg    AS condicaopagamento,
+                   usu_thubped.usu_codtpr    AS tabela,
+                   usu_thubped.usu_logerp    AS logerp,
+                   usu_thubped.usu_codfpg    AS formapagamento,
+                   usu_thubped.usu_nsutef    AS codigoautorizacao,
+                   usu_thubped.usu_cattef    AS "idPedidoProcessamento",
+                   usu_thubped.usu_idtef     AS "idPedidoTef",
+                   usu_thubped.usu_obsped    AS observacao,
+                   usu_thubped.usu_staped    AS status,
+                   usu_thubped.usu_chvdoe    AS chave,
+                   usu_thub.usu_codfil       AS filialhub
+              FROM usu_thubped
+              LEFT JOIN usu_thub
+                ON usu_thub.usu_codlan = usu_thubped.usu_codhub
+             WHERE usu_thubped.usu_codemp > 0
+            """;
 
-    private String retornarSql() {
-        return "select usu_thubped.usu_codlan codigo,\n"
-                + "       usu_thubped.usu_codemp empresa,\n"
-                + "       usu_thubped.usu_codfil filial,\n"
-                + "       usu_thubped.usu_numped pedido,\n"
-                + "       usu_thubped.usu_codcli cliente,\n"
-                + "       usu_thubped.usu_datemi emissao,\n"
-                + "       usu_thubped.usu_numnfv nota,\n"
-                + "       usu_thubped.usu_codhub hubcodigo,\n"
-                + "       usu_thubped.usu_codven vendedor,\n"
-                + "       usu_thubped.usu_codrep representante,\n"
-                + "       usu_thubped.usu_codpre codigoprevenda,\n"
-                + "       usu_thubped.usu_codtra codigotransportadora,\n"
-                + "       usu_thubped.usu_vlrbru valorbruto,\n"
-                + "       usu_thubped.usu_vlrliq valorliquido,\n"
-                + "       usu_thubped.usu_codcpg condicaopagamento,\n"
-                + "       usu_thubped.usu_codtpr tabela,\n"
-                + "       usu_thubped.usu_logerp logerp,\n"
-                + "       usu_thubped.usu_codfpg formapagamento,\n"
-                + "       usu_thubped.usu_nsutef codigoautorizacao,\n"
-                + "       usu_thubped.usu_cattef idPedidoProcessamento,\n"
-                + "       usu_thubped.usu_idtef  idPedidoTef,\n"
-                + "       usu_thubped.usu_obsped observacao,\n"
-                + "       usu_thubped.usu_staped status,\n"
-                + "       usu_thubped.usu_chvdoe chave,\n"
-                + "       usu_thub.usu_codfil filiahub\n"
-                + "  from usu_thubped\n"
-                + "  left join usu_thub\n"
-                + "    on usu_thub.usu_codlan = usu_thubped.usu_codhub\n"
-                + " where usu_codemp > 0\n"
-                + "   \n";
-    }
+    @SqlQuery(SQL_BASE + " AND usu_thubped.usu_tnspro = '905HB' AND usu_thubped.usu_staped = 'TRANSMITIDO' ORDER BY usu_thubped.usu_codlan")
+    List<Pedido> getPedidosTransmitidos();
 
-    public List<Pedido> getPedidos(String pesquisaPor, String pesquisa) throws SQLException {
-        List<Pedido> resultado = new ArrayList<>();
-        String sqlSelect = retornarSql();
-        if (!pesquisa.equals("")) {
-            sqlSelect += pesquisa;
-        }
-        logger.debug("SQL PedidoDAO.getPedidos: {}", sqlSelect);
+    @SqlQuery(SQL_BASE + " AND usu_thubped.usu_staped = 'FECHADO' AND usu_thubped.usu_numnfv > 0 AND (usu_thubped.usu_chvdoe IS NULL OR usu_thubped.usu_chvdoe = '') ORDER BY usu_thubped.usu_codlan")
+    List<Pedido> getPedidosFechadosSemChave();
 
-        try (Connection con = OracleConnection.openConnection();
-             PreparedStatement pst = con.prepareStatement(sqlSelect);
-             ResultSet rs = pst.executeQuery()) {
-            resultado = getListaPedido(rs);
-        } catch (SQLException ex) {
-            logger.error("Erro ao consultar pedidos: {}", ex.getMessage(), ex);
-            throw ex;
-        }
-        return resultado;
-    }
-
-    public Pedido getPedido(String pesquisaPor, String pesquisa) throws SQLException {
-        String sqlSelect = retornarSql();
-        if (!pesquisa.equals("")) {
-            sqlSelect += pesquisa;
-        }
-        logger.debug("SQL PedidoDAO.getPedido: {}", sqlSelect);
-
-        try (Connection con = OracleConnection.openConnection();
-             PreparedStatement pst = con.prepareStatement(sqlSelect);
-             ResultSet rs = pst.executeQuery()) {
-            List<Pedido> resultado = getListaPedido(rs);
-            if (!resultado.isEmpty()) {
-                return resultado.get(0);
-            }
-        } catch (SQLException ex) {
-            logger.error("Erro ao consultar pedido: {}", ex.getMessage(), ex);
-            throw ex;
-        }
-        return null;
-    }
-
-    private List<Pedido> getListaPedido(ResultSet rs) throws SQLException {
-        List<Pedido> resultado = new ArrayList<>();
-        while (rs.next()) {
-            Pedido e = new Pedido();
-            e.setCodigo(rs.getInt("codigo"));
-            e.setCliente(rs.getInt("cliente"));
-            e.setVendedor(rs.getInt("vendedor"));
-            e.setCodigoprevenda(0);
-            e.setCodigotransportadora(rs.getInt("codigotransportadora"));
-            e.setCondicaopagamento(rs.getString("condicaopagamento"));
-            e.setEmissao(rs.getDate("emissao"));
-            e.setEmpresa(rs.getInt("empresa"));
-            e.setFilial(rs.getInt("filial"));
-            e.setFilialhub(rs.getInt("filiahub"));
-            e.setFormapagamento(rs.getString("formapagamento"));
-            e.setHubcodigo(rs.getInt("hubcodigo"));
-            e.setObservacao(rs.getString("observacao"));
-            e.setPedido(rs.getInt("pedido"));
-            e.setRepresentante(rs.getInt("representante"));
-            e.setTabela(rs.getString("tabela"));
-            e.setValorbruto(rs.getDouble("valorbruto"));
-            e.setValorliquido(rs.getDouble("valorliquido"));
-            e.setLogerp(rs.getString("logerp"));
-            e.setNota(rs.getInt("nota"));
-            e.setStatus(rs.getString("status"));
-            e.setCodigoautorizacao(rs.getString("codigoautorizacao"));
-            e.setIdPedidoTef(rs.getString("idPedidoTef"));
-            e.setIdPedidoProcessamento(rs.getString("idPedidoProcessamento"));
-            e.setChave(rs.getString("chave"));
-            resultado.add(e);
-        }
-        return resultado;
-    }
-
-    public boolean atualizarPedido(Pedido pedido) throws SQLException {
-        String sqlUpdate = "UPDATE usu_thubped SET usu_staped=?, usu_logerp=?, usu_numped=?, usu_numnfv=?, usu_chvdoe=?"
-                + " WHERE usu_codlan = ?";
-
-        try (Connection con = OracleConnection.openConnection();
-             PreparedStatement pst = con.prepareStatement(sqlUpdate)) {
-            pst.setString(1, pedido.getStatus());
-            pst.setString(2, pedido.getLogerp());
-            pst.setInt(3, pedido.getPedido());
-            pst.setInt(4, pedido.getNota());
-            pst.setString(5, pedido.getChave());
-            pst.setInt(6, pedido.getCodigo());
-            pst.executeUpdate();
-            return true;
-        } catch (SQLException ex) {
-            logger.error("Erro ao atualizar pedido {}: {}", pedido.getCodigo(), ex.getMessage(), ex);
-            return false;
-        }
-    }
+    @SqlUpdate("UPDATE usu_thubped SET usu_staped = :status, usu_logerp = :logerp, usu_numped = :pedido, usu_numnfv = :nota, usu_chvdoe = :chave WHERE usu_codlan = :codigo")
+    int atualizarPedido(@BindBean Pedido pedido);
 }

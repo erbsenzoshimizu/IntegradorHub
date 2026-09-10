@@ -136,8 +136,7 @@ public class WebServiceSDE {
             }
 
             if ("true".equals(resposta.get("Sucesso"))) {
-                NotaFiscalSaidaDAO notaFiscalSaidaDAO = new NotaFiscalSaidaDAO();
-                notaFiscalSaidaDAO.autorizarNfce(resposta);
+                NotaFiscalSaidaDAO.autorizar(resposta);
 
                 logger.info("Documento autorizado com sucesso.");
                 return true;

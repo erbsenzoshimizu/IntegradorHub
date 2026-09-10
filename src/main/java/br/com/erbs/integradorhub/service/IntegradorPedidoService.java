@@ -4,6 +4,7 @@ import br.com.erbs.integradorhub.bean.Hub;
 import br.com.erbs.integradorhub.bean.Pedido;
 import br.com.erbs.integradorhub.bean.PedidoItens;
 import br.com.erbs.integradorhub.bean.PedidoSerie;
+import br.com.erbs.integradorhub.conexao.JdbiFactory;
 import br.com.erbs.integradorhub.dao.HubDAO;
 import br.com.erbs.integradorhub.dao.NotaFiscalChaveDAO;
 import br.com.erbs.integradorhub.dao.PedidoDAO;
@@ -17,7 +18,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,12 +40,12 @@ public class IntegradorPedidoService {
     private final NotaFiscalChaveDAO notaFiscalChaveDAO;
 
     public IntegradorPedidoService() {
-        this.pedidoDAO = new PedidoDAO();
-        this.pedidoItensDAO = new PedidoItensDAO();
-        this.pedidoSerieDAO = new PedidoSerieDAO();
-        this.hubDAO = new HubDAO();
-        this.pedidoErpDAO = new PedidoErpDAO();
-        this.notaFiscalChaveDAO = new NotaFiscalChaveDAO();
+        this.pedidoDAO = JdbiFactory.onDemand(PedidoDAO.class);
+        this.pedidoItensDAO = JdbiFactory.onDemand(PedidoItensDAO.class);
+        this.pedidoSerieDAO = JdbiFactory.onDemand(PedidoSerieDAO.class);
+        this.hubDAO = JdbiFactory.onDemand(HubDAO.class);
+        this.pedidoErpDAO = JdbiFactory.onDemand(PedidoErpDAO.class);
+        this.notaFiscalChaveDAO = JdbiFactory.onDemand(NotaFiscalChaveDAO.class);
     }
 
     /**
@@ -55,8 +55,7 @@ public class IntegradorPedidoService {
         try {
             logger.info("Iniciando ciclo de processamento de pedidos...");
 
-            List<Pedido> pedidos = pedidoDAO.getPedidos("", 
-                    " and usu_thubped.usu_tnspro = '905HB' and usu_thubped.usu_staped = 'TRANSMITIDO' order by usu_thubped.usu_codlan ");
+            List<Pedido> pedidos = pedidoDAO.getPedidosTransmitidos();
 
             if (pedidos == null || pedidos.isEmpty()) {
                 logger.debug("Nenhum pedido TRANSMITIDO para processar.");
@@ -89,7 +88,7 @@ public class IntegradorPedidoService {
     }
 
     private void processarPedido(Pedido pedido) throws Exception {
-        Hub hub = hubDAO.getHub("", " and usu_codlan = " + pedido.getHubcodigo());
+        Hub hub = hubDAO.getHubByCodigo(pedido.getHubcodigo());
         if (hub == null || hub.getCodigo() <= 0) {
             logger.warn("Hub não encontrado para o pedido {} (hubcodigo={})", pedido.getCodigo(), pedido.getHubcodigo());
             return;
@@ -109,8 +108,7 @@ public class IntegradorPedidoService {
     }
 
     private void processarItensPedido(Pedido pedido) throws Exception {
-        List<PedidoItens> itens = pedidoItensDAO.getPedidoItens("", 
-                " and usu_codemp = " + pedido.getEmpresa() + " and usu_codlan = " + pedido.getCodigo());
+        List<PedidoItens> itens = pedidoItensDAO.getItensByPedido(pedido.getEmpresa(), pedido.getCodigo());
 
         if (itens == null || itens.isEmpty()) {
             logger.warn("Nenhum item encontrado para o pedido {}", pedido.getCodigo());
@@ -147,11 +145,10 @@ public class IntegradorPedidoService {
             }
 
             // Atualiza tabelas
-            if (pedidoDAO.atualizarPedido(pedido)) {
-                pedidoItensDAO.atualizarPedido(pedido, itens);
-                pedidoErpDAO.atualizarPedido(pedido);
-                pedidoSerieDAO.atualizarPre(pedido, itens);
-            }
+            pedidoDAO.atualizarPedido(pedido);
+            pedidoItensDAO.atualizarItens(pedido.getPedido(), pedido.getCodigo(), itens);
+            pedidoErpDAO.atualizarPedido(pedido);
+            atualizarSeries(pedido, itens);
         } else {
             pedido.setPedido(pedidoNumero);
             pedido.setLogerp(msgRet + " \n" + statusRetorno);
@@ -161,11 +158,8 @@ public class IntegradorPedidoService {
         }
     }
 
-    private List<PedidoSerie> buscarSeries(Pedido pedido) throws SQLException {
-        List<PedidoSerie> series = pedidoSerieDAO.getPedidoSeries("", 
-                " and pre.usu_codhub = " + pedido.getHubcodigo() 
-                + " and pre.usu_codemp = " + pedido.getEmpresa() 
-                + " and pre.usu_pedcod = " + pedido.getCodigo());
+    private List<PedidoSerie> buscarSeries(Pedido pedido) {
+        List<PedidoSerie> series = pedidoSerieDAO.getSeriesByPedidoCodigo(pedido.getCodigo());
 
         if (series == null) {
             series = new ArrayList<>();
@@ -176,6 +170,14 @@ public class IntegradorPedidoService {
         }
 
         return series;
+    }
+
+    private void atualizarSeries(Pedido pedido, List<PedidoItens> itens) {
+        try {
+            pedidoSerieDAO.atualizarPreBatch(pedido.getPedido(), pedido.getCodigo(), itens);
+        } catch (Exception e) {
+            logger.warn("Falha ao atualizar séries do pedido {}: {}", pedido.getCodigo(), e.getMessage());
+        }
     }
 
     private int emitirNotaFiscal(Pedido pedido, List<PedidoItens> itens, List<PedidoSerie> series) throws Exception {
@@ -213,11 +215,7 @@ public class IntegradorPedidoService {
         try {
             logger.info("Iniciando ciclo de processamento de chaves...");
 
-            List<Pedido> pedidos = pedidoDAO.getPedidos("",
-                    " and usu_thubped.usu_staped = 'FECHADO'\n"
-                    + "   and usu_thubped.usu_numnfv > 0\n"
-                    + "   and (usu_thubped.usu_chvdoe is null or usu_thubped.usu_chvdoe = '')\n"
-                    + " order by usu_thubped.usu_codlan");
+            List<Pedido> pedidos = pedidoDAO.getPedidosFechadosSemChave();
 
             if (pedidos == null || pedidos.isEmpty()) {
                 logger.debug("Nenhum pedido sem chave para processar.");
@@ -231,9 +229,7 @@ public class IntegradorPedidoService {
             for (Pedido pedido : pedidos) {
                 MDC.put("pedidoId", String.valueOf(pedido.getCodigo()));
                 try {
-                    String chave = notaFiscalChaveDAO.getChave("chave",
-                            " and e140ide.codfil = " + pedido.getFilialhub()
-                            + " and e140ide.numnfv = " + pedido.getNota());
+                    String chave = notaFiscalChaveDAO.getChaveByFilialAndNumero(pedido.getFilialhub(), pedido.getNota());
 
                     if (chave != null && !chave.isEmpty()) {
                         pedido.setChave(chave);
@@ -263,7 +259,7 @@ public class IntegradorPedidoService {
             pedido.setStatus("ERRO");
             pedido.setLogerp(mensagem);
             pedidoDAO.atualizarPedido(pedido);
-        } catch (SQLException ex) {
+        } catch (Exception ex) {
             logger.error("Erro ao marcar pedido {} como ERRO: {}", pedido.getCodigo(), ex.getMessage(), ex);
         }
     }
