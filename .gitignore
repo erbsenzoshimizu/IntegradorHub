@@ -63,3 +63,6 @@ build/
 
 # JDK embarcado na aplicação
 /java/
+
+# WinSW (binario nao commitado — baixado manualmente no servidor)
+scripts/winsw/*.exe

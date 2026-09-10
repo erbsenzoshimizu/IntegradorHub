@@ -35,7 +35,12 @@ IntegradorHub/
 │       ├── application.properties       — config Spring Boot (headless, graceful shutdown)
 │       ├── integrador_config.properties — credenciais e configurações de negócio (NUNCA commitar)
 │       └── logback-spring.xml           — pattern com MDC (pedidoId, thread, logger)
-├── scripts/                     — scripts Windows (install/start/stop/remove service)
+├── scripts/                     — scripts PowerShell (WinSW) + .bat legados
+│   ├── deploy-local.ps1         — build + start local
+│   ├── install-service.ps1      — registro WinSW (producao)
+│   ├── deploy-producao.ps1       — restart + health check (producao)
+│   ├── winsw/IntegradorHubService.xml — config WinSW
+│   └── *.bat                     — legados (sc create)
 └── java/jdk-17/                  — JDK embarcado (ignorado pelo git)
 ```
 
@@ -43,7 +48,10 @@ IntegradorHub/
 
 - **Build:** `cd backend; .\mvnw.cmd clean package` → `backend/target/IntegradorHub-1.0.jar` (executable JAR ~26MB)
 - **Execução manual:** `java -jar backend/target/IntegradorHub-1.0.jar`
-- **Serviço Windows:** scripts em `scripts/` (install-service.bat, start-service.bat, stop-service.bat, etc.)
+- **Deploy local:** `.\scripts\deploy-local.ps1` (build + start + health check)
+- **Serviço Windows (produção):** WinSW via `scripts/install-service.ps1` (registro one-shot) + `scripts/deploy-producao.ps1` (restart + health check)
+- **Servidor de produção:** `C:\AppWeb\IntegradorHub\` (JAR + winsw/ + logs/)
+- **Porta:** 8090 — context root `/integradorhub` — Actuator em `/actuator/health`
 - **JDK embarcado:** `java/jdk-17/` (ignorado pelo git)
 
 ### Configuração
