@@ -95,10 +95,14 @@ public class IntegradorPedidoService {
             return;
         }
 
-        // Marca como ENVIADO
+        // Claim atômico: só prossegue se o status ainda for TRANSMITIDO
         pedido.setStatus("ENVIADO");
         pedido.setLogerp("Pedido no ERP " + pedido.getCodigo());
-        pedidoDAO.atualizarPedido(pedido);
+        int claimed = pedidoDAO.reservarPedido(pedido);
+        if (claimed == 0) {
+            logger.info("Pedido {} já reservado por outra instância, pulando", pedido.getCodigo());
+            return;
+        }
 
         pedido.setDeposito(hub.getDeposito());
         pedido.setCadHub(hub);
@@ -226,8 +230,13 @@ public class IntegradorPedidoService {
 
         List<PedidoSerie> series = buscarSeries(pedido);
 
+        // Claim atômico: só prossegue se nenhuma outra instância já estiver emitindo
         pedido.setLogerp("Emitindo a nota fiscal para o Pedido " + pedido.getPedido());
-        pedidoDAO.atualizarPedido(pedido);
+        int claimed = pedidoDAO.reservarNota(pedido);
+        if (claimed == 0) {
+            logger.info("Nota do pedido {} já sendo emitida por outra instância, pulando", pedido.getCodigo());
+            return;
+        }
 
         String retornoNota = WsNotaErp.gerarNotasSapiens(pedido, itens, series);
         String numNfv = WsSapiensBase.extrairValorTag(retornoNota, "numNfv");

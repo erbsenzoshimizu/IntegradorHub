@@ -57,4 +57,10 @@ public interface PedidoDAO {
 
     @SqlUpdate("UPDATE usu_thubped SET usu_staped = :status, usu_logerp = :logerp, usu_numped = :pedido, usu_numnfv = :nota, usu_chvdoe = :chave WHERE usu_codlan = :codigo")
     int atualizarPedido(@BindBean Pedido pedido);
+
+    @SqlUpdate("UPDATE usu_thubped SET usu_staped = 'ENVIADO', usu_logerp = :logerp WHERE usu_codlan = :codigo AND usu_staped = 'TRANSMITIDO'")
+    int reservarPedido(@BindBean Pedido pedido);
+
+    @SqlUpdate("UPDATE usu_thubped SET usu_logerp = :logerp WHERE usu_codlan = :codigo AND usu_staped = 'FECHADO' AND usu_numped > 0 AND (usu_numnfv IS NULL OR usu_numnfv = 0) AND (usu_logerp IS NULL OR usu_logerp NOT LIKE 'Emitindo%')")
+    int reservarNota(@BindBean Pedido pedido);
 }

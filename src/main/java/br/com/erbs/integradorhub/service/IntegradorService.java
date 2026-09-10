@@ -9,6 +9,8 @@ import org.slf4j.LoggerFactory;
 import java.io.File;
 import java.io.FilenameFilter;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -18,6 +20,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * Serviço principal de integração - versão headless (sem UI)
  * Responsável por processar arquivos XML em background e integrar
  * pedidos/notas fiscais com o Sapiens.
+ *
+ * <p>Os 4 ciclos rodam em schedulers independentes, cada um com sua própria
+ * thread e guard contra concorrência, permitindo que a emissão de notas
+ * comece antes de todos os pedidos serem gerados.</p>
  */
 public class IntegradorService {
     
@@ -25,11 +31,14 @@ public class IntegradorService {
     
     private static final long EXEC_INTERVAL_SECONDS = 10; // 10 segundos
     
-    private ScheduledExecutorService scheduler;
+    private final List<ScheduledExecutorService> schedulers = new ArrayList<>();
     private boolean running = false;
     
-    // guard contra execução concorrente do ciclo de processamento
-    private final AtomicBoolean processando = new AtomicBoolean(false);
+    // guards contra execução concorrente de cada ciclo
+    private final AtomicBoolean processandoXml = new AtomicBoolean(false);
+    private final AtomicBoolean processandoPedidos = new AtomicBoolean(false);
+    private final AtomicBoolean processandoNotas = new AtomicBoolean(false);
+    private final AtomicBoolean processandoChaves = new AtomicBoolean(false);
     
     // caminhos de diretório
     private String xmlDir;
@@ -78,21 +87,23 @@ public class IntegradorService {
         
         logger.info("Iniciando serviço de integração...");
         
-        scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread t = new Thread(r, "IntegradorService");
+        agendarCiclo("IntegradorXml", this::cicloXml);
+        agendarCiclo("IntegradorPedidos", this::cicloPedidos);
+        agendarCiclo("IntegradorNotas", this::cicloNotas);
+        agendarCiclo("IntegradorChaves", this::cicloChaves);
+        
+        running = true;
+        logger.info("Serviço iniciado com sucesso - 4 ciclos independentes, intervalo de {} segundos", EXEC_INTERVAL_SECONDS);
+    }
+    
+    private void agendarCiclo(String nomeThread, Runnable ciclo) {
+        ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, nomeThread);
             t.setDaemon(false);
             return t;
         });
-        
-        scheduler.scheduleWithFixedDelay(
-            this::processarArquivos,
-            0, // iniciar imediatamente
-            EXEC_INTERVAL_SECONDS,
-            TimeUnit.SECONDS
-        );
-        
-        running = true;
-        logger.info("Serviço iniciado com sucesso - intervalo de {} segundos", EXEC_INTERVAL_SECONDS);
+        scheduler.scheduleWithFixedDelay(ciclo, 0, EXEC_INTERVAL_SECONDS, TimeUnit.SECONDS);
+        schedulers.add(scheduler);
     }
     
     /**
@@ -106,51 +117,106 @@ public class IntegradorService {
         
         logger.info("Parando serviço de integração...");
         
-        if (scheduler != null) {
+        for (ScheduledExecutorService scheduler : schedulers) {
             scheduler.shutdown();
+        }
+        
+        for (ScheduledExecutorService scheduler : schedulers) {
             try {
                 if (!scheduler.awaitTermination(30, TimeUnit.SECONDS)) {
-                    logger.warn("Serviço não finalizou em 30 segundos, forçando parada");
+                    logger.warn("Scheduler não finalizou em 30 segundos, forçando parada");
                     scheduler.shutdownNow();
                 }
             } catch (InterruptedException e) {
-                logger.error("Erro ao aguardar finalização do serviço", e);
+                logger.error("Erro ao aguardar finalização do scheduler", e);
                 scheduler.shutdownNow();
                 Thread.currentThread().interrupt();
             }
         }
         
+        schedulers.clear();
         running = false;
         logger.info("Serviço parado com sucesso");
     }
     
     /**
-     * Método principal de processamento - executado periodicamente
+     * Ciclo de processamento de arquivos XML (Processar e Autorizar)
      */
-    private void processarArquivos() {
-        if (!processando.compareAndSet(false, true)) {
-            logger.warn("Ciclo anterior ainda em execução, pulando este ciclo");
+    private void cicloXml() {
+        if (!processandoXml.compareAndSet(false, true)) {
+            logger.warn("Ciclo XML anterior ainda em execução, pulando");
             return;
         }
-        long inicioCiclo = System.currentTimeMillis();
+        long inicio = System.currentTimeMillis();
         try {
-            logger.info("Iniciando ciclo de processamento...");
-            
             processarArquivosXml();
             autorizarArquivosXml();
-            integradorPedidoService.processarPedidos();
-            integradorPedidoService.processarNotas();
-            integradorPedidoService.processarChaves();
-            
-            long duracao = System.currentTimeMillis() - inicioCiclo;
-            logger.info("Ciclo de processamento concluído em {} ms", duracao);
-            
+            long duracao = System.currentTimeMillis() - inicio;
+            logger.info("Ciclo XML concluído em {} ms", duracao);
         } catch (Exception e) {
-            long duracao = System.currentTimeMillis() - inicioCiclo;
-            logger.error("Erro no ciclo de processamento após {} ms", duracao, e);
-            // Não lança exceção para não parar o scheduler
+            logger.error("Erro no ciclo XML", e);
         } finally {
-            processando.set(false);
+            processandoXml.set(false);
+        }
+    }
+    
+    /**
+     * Ciclo de geração de pedidos no Sapiens
+     */
+    private void cicloPedidos() {
+        if (!processandoPedidos.compareAndSet(false, true)) {
+            logger.warn("Ciclo de pedidos anterior ainda em execução, pulando");
+            return;
+        }
+        long inicio = System.currentTimeMillis();
+        try {
+            integradorPedidoService.processarPedidos();
+            long duracao = System.currentTimeMillis() - inicio;
+            logger.info("Ciclo de pedidos concluído em {} ms", duracao);
+        } catch (Exception e) {
+            logger.error("Erro no ciclo de pedidos", e);
+        } finally {
+            processandoPedidos.set(false);
+        }
+    }
+    
+    /**
+     * Ciclo de emissão de notas fiscais no Sapiens
+     */
+    private void cicloNotas() {
+        if (!processandoNotas.compareAndSet(false, true)) {
+            logger.warn("Ciclo de notas anterior ainda em execução, pulando");
+            return;
+        }
+        long inicio = System.currentTimeMillis();
+        try {
+            integradorPedidoService.processarNotas();
+            long duracao = System.currentTimeMillis() - inicio;
+            logger.info("Ciclo de notas concluído em {} ms", duracao);
+        } catch (Exception e) {
+            logger.error("Erro no ciclo de notas", e);
+        } finally {
+            processandoNotas.set(false);
+        }
+    }
+    
+    /**
+     * Ciclo de busca de chaves de acesso
+     */
+    private void cicloChaves() {
+        if (!processandoChaves.compareAndSet(false, true)) {
+            logger.warn("Ciclo de chaves anterior ainda em execução, pulando");
+            return;
+        }
+        long inicio = System.currentTimeMillis();
+        try {
+            integradorPedidoService.processarChaves();
+            long duracao = System.currentTimeMillis() - inicio;
+            logger.info("Ciclo de chaves concluído em {} ms", duracao);
+        } catch (Exception e) {
+            logger.error("Erro no ciclo de chaves", e);
+        } finally {
+            processandoChaves.set(false);
         }
     }
     
@@ -244,7 +310,7 @@ public class IntegradorService {
      */
     public String getStatus() {
         if (running) {
-            return "RUNNING - Processando arquivos a cada " + EXEC_INTERVAL_SECONDS + " segundos";
+            return "RUNNING - 4 ciclos independentes a cada " + EXEC_INTERVAL_SECONDS + " segundos";
         } else {
             return "STOPPED";
         }
