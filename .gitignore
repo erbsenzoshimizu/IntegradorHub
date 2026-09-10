@@ -42,10 +42,13 @@ nbdist/
 nbactions.xml
 nb-configuration.xml
 
-# Arquivos do Maven (caso use)
-.mvn/
+# Arquivos do Maven (raiz - caso use)
+/.mvn/
 !mvnw
 !mvnw.cmd
+
+# Backend (Spring Boot)
+/backend/target/
 
 # Arquivos do Gradle (caso use)
 .gradle/
@@ -59,4 +62,7 @@ build/
 # .vscode/
 
 # JDK embarcado na aplicação
-java/
+/java/
+
+# WinSW (binario nao commitado — baixado manualmente no servidor)
+scripts/winsw/*.exe

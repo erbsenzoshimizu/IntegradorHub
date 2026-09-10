@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Configuracao do WinSW para o IntegradorHub em producao.
+
+  Requisitos:
+    - IntegradorHubService.exe (binario WinSW renomeado) nesta mesma pasta.
+      Baixar de https://github.com/winsw/winsw/releases (WinSW-x64.exe)
+      e renomear para IntegradorHubService.exe.
+    - Java 17+ em C:\App\Java\x64\openjdk17\bin\java.exe
+    - JAR em \\192.168.2.30\c$\AppWeb\IntegradorHub\IntegradorHub.jar
+
+  Registro do servico:
+    .\IntegradorHubService.exe install
+  Start:
+    .\IntegradorHubService.exe start
+  Stop:
+    .\IntegradorHubService.exe stop
+  Uninstall:
+    .\IntegradorHubService.exe uninstall
+
+  Ver scripts/install-service.ps1 para registro automatizado.
+-->
+<service>
+  <id>IntegradorHub</id>
+  <name>IntegradorHub</name>
+  <description>IntegradorHub - Integracao NFC-e com Sapiens (Spring Boot)</description>
+  <executable>C:\App\Java\x64\openjdk17\bin\java.exe</executable>
+  <arguments>-Xms256m -Xmx1g -Duser.timezone=America/Sao_Paulo -Dlogging.file.name=C:/AppWeb/IntegradorHub/logs/integradorhub.log -jar C:\AppWeb\IntegradorHub\IntegradorHub.jar</arguments>
+  <workingdirectory>C:\AppWeb\IntegradorHub</workingdirectory>
+  <log mode="roll" sizeThreshold="10240 KB" keepFiles="30"/>
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="20 sec"/>
+  <onfailure action="restart" delay="60 sec"/>
+  <startmode>Automatic</startmode>
+</service>
