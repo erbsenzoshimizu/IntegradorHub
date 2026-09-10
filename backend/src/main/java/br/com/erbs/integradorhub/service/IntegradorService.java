@@ -194,7 +194,8 @@ public class IntegradorService {
             logger.info("Processando: {}", xml.getAbsolutePath());
 
             try {
-                ProcessadorXml.processarXml(xml.getAbsolutePath(), autorizarDir + xml.getName());
+                String destino = Paths.get(autorizarDir, xml.getName()).toString();
+                ProcessadorXml.processarXml(xml.getAbsolutePath(), destino);
                 logger.info("Arquivo processado com sucesso: {}", xml.getName());
             } catch (Exception e) {
                 logger.error("Erro ao processar {}: {}", xml.getName(), e.getMessage(), e);
@@ -231,10 +232,12 @@ public class IntegradorService {
             logger.info("Autorizando: {}", xml.getAbsolutePath());
 
             try {
+                String destinoSucesso = Paths.get(autorizadoDir, xml.getName()).toString();
+                String destinoFalha = Paths.get(rejeitadoDir, xml.getName()).toString();
                 ProcessadorXml.autorizarXml(
                     xml.getAbsolutePath(), 
-                    autorizadoDir + xml.getName(), 
-                    rejeitadoDir + xml.getName()
+                    destinoSucesso, 
+                    destinoFalha
                 );
                 logger.info("Arquivo autorizado com sucesso: {}", xml.getName());
             } catch (Exception e) {
