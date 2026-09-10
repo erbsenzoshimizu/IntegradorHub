@@ -30,7 +30,10 @@ public class IntegradorService {
 
     private static final Logger logger = LoggerFactory.getLogger(IntegradorService.class);
 
-    static final long EXEC_INTERVAL_MILLIS = 10000; // 10 segundos
+    static final long EXEC_INTERVAL_MILLIS = 10000; // 10 segundos (ciclo XML)
+    static final long EXEC_INTERVAL_PEDIDOS = 60000; // 1 minuto
+    static final long EXEC_INTERVAL_NOTAS = 60000; // 1 minuto
+    static final long EXEC_INTERVAL_CHAVES = 60000; // 1 minuto
 
     // guards contra execução concorrente de cada ciclo
     private final AtomicBoolean processandoXml = new AtomicBoolean(false);
@@ -55,8 +58,7 @@ public class IntegradorService {
 
     @PostConstruct
     void init() {
-        logger.info("Servico de integracao iniciado - 4 ciclos independentes, intervalo de {} segundos",
-                EXEC_INTERVAL_MILLIS / 1000);
+        logger.info("Servico de integracao iniciado - 4 ciclos independentes (XML=10s, pedidos/notas/chaves=60s)");
     }
 
     private void carregaParametros() {
@@ -105,7 +107,7 @@ public class IntegradorService {
     /**
      * Ciclo de geração de pedidos no Sapiens
      */
-    @Scheduled(fixedDelay = EXEC_INTERVAL_MILLIS)
+    @Scheduled(fixedDelay = EXEC_INTERVAL_PEDIDOS)
     public void cicloPedidos() {
         if (!processandoPedidos.compareAndSet(false, true)) {
             logger.warn("Ciclo de pedidos anterior ainda em execução, pulando");
@@ -126,7 +128,7 @@ public class IntegradorService {
     /**
      * Ciclo de emissão de notas fiscais no Sapiens
      */
-    @Scheduled(fixedDelay = EXEC_INTERVAL_MILLIS)
+    @Scheduled(fixedDelay = EXEC_INTERVAL_NOTAS)
     public void cicloNotas() {
         if (!processandoNotas.compareAndSet(false, true)) {
             logger.warn("Ciclo de notas anterior ainda em execução, pulando");
@@ -147,7 +149,7 @@ public class IntegradorService {
     /**
      * Ciclo de busca de chaves de acesso
      */
-    @Scheduled(fixedDelay = EXEC_INTERVAL_MILLIS)
+    @Scheduled(fixedDelay = EXEC_INTERVAL_CHAVES)
     public void cicloChaves() {
         if (!processandoChaves.compareAndSet(false, true)) {
             logger.warn("Ciclo de chaves anterior ainda em execução, pulando");
