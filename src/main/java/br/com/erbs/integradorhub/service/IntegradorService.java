@@ -139,6 +139,7 @@ public class IntegradorService {
             processarArquivosXml();
             autorizarArquivosXml();
             integradorPedidoService.processarPedidos();
+            integradorPedidoService.processarNotas();
             integradorPedidoService.processarChaves();
             
             long duracao = System.currentTimeMillis() - inicioCiclo;

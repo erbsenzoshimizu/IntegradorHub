@@ -25,8 +25,9 @@ import java.util.List;
  * Serviço de integração de pedidos e notas fiscais com o Sapiens.
  * Substitui a lógica do FrmIntegrar do ErbsNfce, em modo headless.
  *
- * Ciclo 1: Pedidos TRANSMITIDO → geração de pedido no Sapiens → emissão de NFC-e
- * Ciclo 2: Pedidos FECHADO sem chave → busca da chave de acesso em e140ide
+ * Ciclo 1: Pedidos TRANSMITIDO → geração de pedido no Sapiens (status FECHADO, numped > 0, numnfv = 0)
+ * Ciclo 2: Pedidos FECHADO sem nota → emissão de NFC-e no Sapiens (numnfv > 0)
+ * Ciclo 3: Pedidos FECHADO sem chave → busca da chave de acesso em e140ide
  */
 public class IntegradorPedidoService {
 
@@ -49,7 +50,7 @@ public class IntegradorPedidoService {
     }
 
     /**
-     * Ciclo 1: Processa pedidos transmitidos → gera pedido e nota no Sapiens.
+     * Ciclo 1: Processa pedidos transmitidos → gera pedido no Sapiens.
      */
     public void processarPedidos() {
         try {
@@ -132,19 +133,7 @@ public class IntegradorPedidoService {
             pedido.setStatus("FECHADO");
             logger.info("Pedido {} gerado no Sapiens como #{}", pedido.getCodigo(), pedidoNumero);
 
-            // Busca séries
-            List<PedidoSerie> series = buscarSeries(pedido);
-
-            // Emite nota fiscal
-            int nota = emitirNotaFiscal(pedido, itens, series);
-            pedido.setNota(nota);
-
-            if (nota > 0) {
-                pedido.setLogerp("Pedido " + pedidoNumero + " e Nota " + nota + " Emitida com sucesso");
-                logger.info("Nota {} emitida para o pedido {}", nota, pedidoNumero);
-            }
-
-            // Atualiza tabelas
+            // Atualiza tabelas (numped gravado, numnfv permanece 0 para o Ciclo 2)
             pedidoDAO.atualizarPedido(pedido);
             pedidoItensDAO.atualizarItens(pedido.getPedido(), pedido.getCodigo(), itens);
             pedidoErpDAO.atualizarPedido(pedido);
@@ -180,7 +169,63 @@ public class IntegradorPedidoService {
         }
     }
 
-    private int emitirNotaFiscal(Pedido pedido, List<PedidoItens> itens, List<PedidoSerie> series) throws Exception {
+    /**
+     * Ciclo 2: Emite nota fiscal para pedidos FECHADO com numped > 0 e sem numnfv.
+     */
+    public void processarNotas() {
+        try {
+            logger.info("Iniciando ciclo de processamento de notas...");
+
+            List<Pedido> pedidos = pedidoDAO.getPedidosFechadosSemNota();
+
+            if (pedidos == null || pedidos.isEmpty()) {
+                logger.debug("Nenhum pedido FECHADO sem nota para processar.");
+                return;
+            }
+
+            int sucesso = 0;
+            int falha = 0;
+            logger.info("Encontrados {} pedido(s) para emitir nota.", pedidos.size());
+
+            for (Pedido pedido : pedidos) {
+                MDC.put("pedidoId", String.valueOf(pedido.getCodigo()));
+                try {
+                    emitirNotaPedido(pedido);
+                    sucesso++;
+                } catch (Exception e) {
+                    falha++;
+                    logger.error("Erro ao emitir nota do pedido {}: {}", pedido.getCodigo(), e.getMessage(), e);
+                    atualizarLogErro(pedido, "Erro na emissão da nota: " + e.getMessage());
+                } finally {
+                    MDC.remove("pedidoId");
+                }
+            }
+
+            logger.info("Ciclo de notas concluído: {} sucesso(s), {} falha(s) de {} pedido(s)", sucesso, falha, pedidos.size());
+
+        } catch (Exception e) {
+            logger.error("Erro no ciclo de processamento de notas: {}", e.getMessage(), e);
+        }
+    }
+
+    private void emitirNotaPedido(Pedido pedido) throws Exception {
+        Hub hub = hubDAO.getHubByCodigo(pedido.getHubcodigo());
+        if (hub == null || hub.getCodigo() <= 0) {
+            logger.warn("Hub não encontrado para o pedido {} (hubcodigo={})", pedido.getCodigo(), pedido.getHubcodigo());
+            return;
+        }
+
+        pedido.setDeposito(hub.getDeposito());
+        pedido.setCadHub(hub);
+
+        List<PedidoItens> itens = pedidoItensDAO.getItensByPedido(pedido.getEmpresa(), pedido.getCodigo());
+        if (itens == null || itens.isEmpty()) {
+            logger.warn("Nenhum item encontrado para o pedido {}", pedido.getCodigo());
+            return;
+        }
+
+        List<PedidoSerie> series = buscarSeries(pedido);
+
         pedido.setLogerp("Emitindo a nota fiscal para o Pedido " + pedido.getPedido());
         pedidoDAO.atualizarPedido(pedido);
 
@@ -198,18 +243,21 @@ public class IntegradorPedidoService {
             logger.error("Valor de numNfv inválido: '{}'", numNfv);
         }
 
-        if (nota <= 0) {
-            pedido.setLogerp("Erro Nota Fiscal " + retorno + " - " + mensagemRetorno);
-            pedido.setStatus("ERRO");
+        if (nota > 0) {
+            pedido.setNota(nota);
+            pedido.setLogerp("Pedido " + pedido.getPedido() + " e Nota " + nota + " Emitida com sucesso");
+            logger.info("Nota {} emitida para o pedido {}", nota, pedido.getPedido());
             pedidoDAO.atualizarPedido(pedido);
-            logger.error("Falha ao emitir nota para o pedido {}: {}", pedido.getPedido(), retorno);
+        } else {
+            // Mantém FECHADO para retentativa no próximo ciclo
+            pedido.setLogerp("Erro Nota Fiscal " + retorno + " - " + mensagemRetorno);
+            pedidoDAO.atualizarPedido(pedido);
+            logger.error("Falha ao emitir nota para o pedido {}: {} - {}", pedido.getPedido(), retorno, mensagemRetorno);
         }
-
-        return nota;
     }
 
     /**
-     * Ciclo 2: Busca chaves de acesso para pedidos FECHADO sem chave.
+     * Ciclo 3: Busca chaves de acesso para pedidos FECHADO sem chave.
      */
     public void processarChaves() {
         try {
@@ -261,6 +309,15 @@ public class IntegradorPedidoService {
             pedidoDAO.atualizarPedido(pedido);
         } catch (Exception ex) {
             logger.error("Erro ao marcar pedido {} como ERRO: {}", pedido.getCodigo(), ex.getMessage(), ex);
+        }
+    }
+
+    private void atualizarLogErro(Pedido pedido, String mensagem) {
+        try {
+            pedido.setLogerp(mensagem);
+            pedidoDAO.atualizarPedido(pedido);
+        } catch (Exception ex) {
+            logger.error("Erro ao atualizar log do pedido {}: {}", pedido.getCodigo(), ex.getMessage(), ex);
         }
     }
 }
