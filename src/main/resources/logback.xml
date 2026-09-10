@@ -2,7 +2,7 @@
   
     <!-- 1. Definição de encoders compartilhados -->
     <property name="PATTERN"
-              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level - %msg%n"/>
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%logger{36}] %X{pedidoId:-} - %msg%n"/>
 
 
     <!-- 2. Appender de console (útil em desenvolvimento) -->
@@ -28,6 +28,10 @@
             <charset>UTF-8</charset>
         </encoder>
     </appender>
+
+    <!-- 4. Reduzir ruído de bibliotecas externas -->
+    <logger name="com.sun.xml" level="WARN"/>
+    <logger name="javax.xml" level="WARN"/>
 
     <!-- 5. Configuração do logger raiz -->
     <root level="INFO">

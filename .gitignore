@@ -59,4 +59,4 @@ build/
 # .vscode/
 
 # JDK embarcado na aplicação
-java/
+/java/

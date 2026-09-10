@@ -1,10 +1,15 @@
 package br.com.erbs.integradorhub.util;
 
-import java.io.FileInputStream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Properties;
 
 public class ConfigLoader {
+
+    private static final Logger logger = LoggerFactory.getLogger(ConfigLoader.class);
 
     private static final Properties properties = new Properties();
     private static boolean carregado = false;
@@ -14,18 +19,22 @@ public class ConfigLoader {
             return; // Já carregado
         }
         
-        String caminhoArquivo = System.getProperty("user.dir") + "/integrador_config.properties";
+        String nomeArquivo = "integrador_config.properties";
 
-        try (FileInputStream input = new FileInputStream(caminhoArquivo)) {
-            // Usar encoding UTF-8 e BufferedReader para melhor leitura
+        try (InputStream input = ConfigLoader.class.getClassLoader().getResourceAsStream(nomeArquivo)) {
+            if (input == null) {
+                throw new RuntimeException("Arquivo de configuração não encontrado no classpath: " + nomeArquivo);
+            }
+            
+            // Usar encoding UTF-8 para melhor leitura
             try (java.io.BufferedReader reader = new java.io.BufferedReader(
                     new java.io.InputStreamReader(input, "UTF-8"))) {
                 properties.load(reader);
                 carregado = true;
-                System.out.println("Configurações carregadas de: " + caminhoArquivo);
+                logger.info("Configurações carregadas do classpath: {}", nomeArquivo);
             }
         } catch (IOException e) {
-            throw new RuntimeException("Erro ao carregar o arquivo de configuração: " + caminhoArquivo, e);
+            throw new RuntimeException("Erro ao carregar o arquivo de configuração: " + nomeArquivo, e);
         }
     }
 
