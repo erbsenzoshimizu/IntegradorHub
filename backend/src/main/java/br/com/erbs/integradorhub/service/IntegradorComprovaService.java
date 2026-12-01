@@ -27,6 +27,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 1 = enviado com sucesso, -1..-(N-1) = tentativas com falha (retenta no
  * proximo ciclo), -N = desistiu. Erro funcional da API (ex: numero invalido)
  * esgota as tentativas imediatamente, pois retentar nao adianta.</p>
+ *
+ * <p>O ciclo so executa se {@code zapComprovaAtivo=true} no ambiente ativo
+ * (ausente ou outro valor = desabilitado). Se {@code connectzapSession}
+ * estiver vazia, o ciclo tambem e ignorado — sempre antes de qualquer
+ * consulta ou gravacao.</p>
  */
 @Service
 public class IntegradorComprovaService {
@@ -67,6 +72,16 @@ public class IntegradorComprovaService {
     }
 
     public void processarComprovas() {
+        if (!"true".equalsIgnoreCase(ConfigLoader.getOuPadrao("zapComprovaAtivo", "false").trim())) {
+            logger.info("Envio de comprova desabilitado neste ambiente (zapComprovaAtivo) — ciclo ignorado");
+            return;
+        }
+
+        if (ConfigLoader.getOuPadrao("connectzapSession", "").isBlank()) {
+            logger.warn("connectzapSession não configurada neste ambiente — ciclo de comprova ignorado (sem envio e sem gravação no banco)");
+            return;
+        }
+
         int maxTentativas = ConfigLoader.getInt("zapComprovaMaxTentativas");
 
         List<NotaComprova> notas = notaComprovaDAO.getNotasPendentes(maxTentativas);

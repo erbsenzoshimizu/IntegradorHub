@@ -24,6 +24,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * vai para o grupo do nivel: 1-3 N1, 4-6 Gestao, 7-9 Direcao. Ao atingir 10
  * a manutencao sai da escalada. Quando alguem assume a OS no ERP
  * ({@code usu_stareg} vira ANDAMENTO/FINALIZADO), ela deixa de aparecer na query.</p>
+ *
+ * <p>Se {@code connectzapSession} estiver vazia no ambiente ativo, o ciclo
+ * e ignorado antes de qualquer consulta ou gravacao (ambiente sem envio).</p>
  */
 @Service
 public class IntegradorManutencaoService {
@@ -62,6 +65,11 @@ public class IntegradorManutencaoService {
     }
 
     public void processarPr0() {
+        if (ConfigLoader.getOuPadrao("connectzapSession", "").isBlank()) {
+            logger.warn("connectzapSession não configurada neste ambiente — ciclo de manutenção PR0 ignorado (sem envio e sem gravação no banco)");
+            return;
+        }
+
         List<ManutencaoPr0> manutencoes = manutencaoPr0DAO.getPr0Abertas();
 
         if (manutencoes == null || manutencoes.isEmpty()) {
