@@ -1,4 +1,4 @@
-package br.com.erbs.integradorhub.webservice;
+package br.com.erbs.integradorhub.whatsapp;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;

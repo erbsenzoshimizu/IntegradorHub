@@ -3,7 +3,7 @@ package br.com.erbs.integradorhub.service;
 import br.com.erbs.integradorhub.bean.ManutencaoPr0;
 import br.com.erbs.integradorhub.dao.ManutencaoPr0DAO;
 import br.com.erbs.integradorhub.util.ConfigLoader;
-import br.com.erbs.integradorhub.webservice.WhatsAppClient;
+import br.com.erbs.integradorhub.whatsapp.WhatsAppClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;

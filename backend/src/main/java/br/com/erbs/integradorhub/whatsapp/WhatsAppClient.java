@@ -1,4 +1,4 @@
-package br.com.erbs.integradorhub.webservice;
+package br.com.erbs.integradorhub.whatsapp;
 
 import br.com.erbs.integradorhub.util.ConfigLoader;
 import tools.jackson.databind.DeserializationFeature;

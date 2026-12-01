@@ -1,10 +1,10 @@
 package br.com.erbs.integradorhub.service;
 
 import br.com.erbs.integradorhub.bean.NotaComprova;
-import br.com.erbs.integradorhub.webservice.WhatsAppRetorno;
+import br.com.erbs.integradorhub.whatsapp.WhatsAppRetorno;
 import br.com.erbs.integradorhub.dao.NotaComprovaDAO;
 import br.com.erbs.integradorhub.util.ConfigLoader;
-import br.com.erbs.integradorhub.webservice.WhatsAppClient;
+import br.com.erbs.integradorhub.whatsapp.WhatsAppClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
