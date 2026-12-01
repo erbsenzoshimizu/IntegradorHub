@@ -44,7 +44,7 @@ public interface NotaFiscalSaidaDAO {
         LocalTime hora = offsetDateTime.toLocalTime();
         int horaInteiro = DataUtil.converteHoraParaInteiro(hora);
 
-        br.com.erbs.integradorhub.conexao.JdbiFactory.onDemand(NotaFiscalSaidaDAO.class)
+        br.com.erbs.integradorhub.config.JdbiFactory.onDemand(NotaFiscalSaidaDAO.class)
                 .autorizarNfce(
                         nfce.get("ChaveDocumento"),
                         nfce.get("ProtocoloAutorizacao"),

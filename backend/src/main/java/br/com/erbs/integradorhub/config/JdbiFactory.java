@@ -1,4 +1,4 @@
-package br.com.erbs.integradorhub.conexao;
+package br.com.erbs.integradorhub.config;
 
 import org.jdbi.v3.core.Jdbi;
 import org.slf4j.Logger;

@@ -1,6 +1,5 @@
 package br.com.erbs.integradorhub.config;
 
-import br.com.erbs.integradorhub.conexao.JdbiFactory;
 import br.com.erbs.integradorhub.dao.HubDAO;
 import br.com.erbs.integradorhub.dao.ManutencaoPr0DAO;
 import br.com.erbs.integradorhub.dao.NotaComprovaDAO;
