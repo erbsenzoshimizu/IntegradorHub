@@ -1,11 +1,15 @@
 {
     "java.configuration.updateBuildConfiguration": "automatic",
-    "java.jdt.ls.java.home": "C:\\App\\Java64\\jdk1.8.0_251",
+    "java.jdt.ls.java.home": "C:\\Desenvolvimento\\IntegradorHub\\java\\jdk-17",
     "java.configuration.runtimes": [
         {
-            "name": "JavaSE-1.8",
-            "path": "C:\\App\\Java64\\jdk1.8.0_251",
+            "name": "JavaSE-17",
+            "path": "C:\\Desenvolvimento\\IntegradorHub\\java\\jdk-17",
             "default": true
+        },
+        {
+            "name": "JavaSE-1.8",
+            "path": "C:\\App\\Java64\\jdk1.8.0_251"
         }
     ],
     "java.settings.showBuildStatus": "never",
@@ -14,5 +18,6 @@
     },
     "search.exclude": {
         "java/**": true
-    }
+    },
+    "java.compile.nullAnalysis.mode": "disabled"
 }
