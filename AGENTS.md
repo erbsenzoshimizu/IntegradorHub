@@ -22,15 +22,15 @@ IntegradorHub/
 │   ├── mvnw / mvnw.cmd / .mvn/
 │   ├── src/main/java/br/com/erbs/integradorhub/
 │   │   ├── IntegradorApplication.java   — @SpringBootApplication + @EnableScheduling
-│   │   ├── config/                      — IntegradorConfig (@Bean DataSource, Jdbi, DAOs, TaskScheduler)
-│   │   ├── bean/                        — entidades de domínio (Pedido, PedidoItens, PedidoSerie, Hub, NotaComprova, ManutencaoPr0)
-│   │   ├── conexao/                     — JdbiFactory (static holder, Jdbi injetado pelo Spring)
-│   │   ├── dao/                         — DAOs JDBI3 (Pedido, PedidoItens, PedidoSerie, Hub, PedidoErp, NotaFiscalChave, NotaFiscalSaida)
-│   │   ├── processador/                 — ProcessadorXml (XML NFC-e)
-│   │   ├── scheduler/                   — triggers @Scheduled (NfceScheduler: XML/pedidos/notas/chaves de NFC-e do Hub; ComprovaScheduler; ManutencaoPr0Scheduler) + ExecutorCiclo (guard/timer compartilhado)
-│   │   ├── service/                     — logica de negocio pura, sem @Scheduled (NfceXmlService: XML; PedidoService: pedidos/notas/chaves; ComprovaService e ManutencaoPr0Service: zap)
+│   │   ├── config/                      — IntegradorConfig (@Bean DataSource, Jdbi, DAOs, TaskScheduler) + JdbiFactory
 │   │   ├── util/                        — ConfigLoader, FileUtil, DataUtil
-│   │   └── webservice/                  — clients SOAP como beans (SapiensSoapBase, SapiensPedidoClient, SapiensNotaClient, SdeClient), WhatsAppClient + DTOs (WhatsAppMensagem, WhatsAppMensagemGrupo, WhatsAppRetorno)
+│   │   ├── scheduler/                   — ExecutorCiclo (guard/timer compartilhado; triggers vivem nas features)
+│   │   ├── whatsapp/                    — integracao compartilhada: WhatsAppClient + contrato (WhatsAppMensagem, WhatsAppMensagemGrupo, WhatsAppRetorno)
+│   │   ├── nfce/                        — FEATURE NFC-e do Hub: NfceScheduler, NfceXmlService, PedidoService, ProcessadorXml, clients (SdeClient, Sapiens*), bean/, dao/
+│   │   ├── comprova/                    — FEATURE comprova de entrega: ComprovaScheduler, ComprovaService, NotaComprova, NotaComprovaDAO
+│   │   └── manutencao/                  — FEATURE escalada PR0: ManutencaoPr0Scheduler, ManutencaoPr0Service, ManutencaoPr0, ManutencaoPr0DAO
+│   │
+│   │   REGRA DE FRONTEIRA: features dependem de config/util/scheduler/whatsapp, NUNCA umas das outras.
 │   └── src/main/resources/
 │       ├── application.properties       — config Spring Boot (headless, graceful shutdown)
 │       ├── integrador_config.properties — credenciais e configurações de negócio (NUNCA commitar)
