@@ -1,8 +1,6 @@
-package br.com.erbs.integradorhub.service;
+package br.com.erbs.integradorhub.comprova;
 
-import br.com.erbs.integradorhub.bean.NotaComprova;
 import br.com.erbs.integradorhub.whatsapp.WhatsAppRetorno;
-import br.com.erbs.integradorhub.dao.NotaComprovaDAO;
 import br.com.erbs.integradorhub.util.ConfigLoader;
 import br.com.erbs.integradorhub.whatsapp.WhatsAppClient;
 import org.slf4j.Logger;
@@ -51,7 +49,7 @@ public class ComprovaService {
 
     /**
      * Executa o ciclo de comprova. Disparado pelo
-     * {@link br.com.erbs.integradorhub.scheduler.ComprovaScheduler} —
+     * {@link br.com.erbs.integradorhub.comprova.ComprovaScheduler} —
      * esta classe contem apenas logica de negocio.
      */
     public void processarComprovas() {

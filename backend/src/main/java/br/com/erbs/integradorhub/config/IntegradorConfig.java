@@ -2,7 +2,7 @@ package br.com.erbs.integradorhub.config;
 
 import br.com.erbs.integradorhub.dao.HubDAO;
 import br.com.erbs.integradorhub.manutencao.ManutencaoPr0DAO;
-import br.com.erbs.integradorhub.dao.NotaComprovaDAO;
+import br.com.erbs.integradorhub.comprova.NotaComprovaDAO;
 import br.com.erbs.integradorhub.dao.NotaFiscalChaveDAO;
 import br.com.erbs.integradorhub.dao.NotaFiscalSaidaDAO;
 import br.com.erbs.integradorhub.dao.PedidoDAO;

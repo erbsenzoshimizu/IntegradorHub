@@ -1,6 +1,7 @@
-package br.com.erbs.integradorhub.scheduler;
+package br.com.erbs.integradorhub.comprova;
 
-import br.com.erbs.integradorhub.service.ComprovaService;
+import br.com.erbs.integradorhub.scheduler.ExecutorCiclo;
+
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
