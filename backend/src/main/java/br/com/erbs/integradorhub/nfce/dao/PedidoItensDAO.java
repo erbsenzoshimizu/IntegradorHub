@@ -1,6 +1,6 @@
-package br.com.erbs.integradorhub.dao;
+package br.com.erbs.integradorhub.nfce.dao;
 
-import br.com.erbs.integradorhub.bean.PedidoItens;
+import br.com.erbs.integradorhub.nfce.bean.PedidoItens;
 import org.jdbi.v3.sqlobject.config.RegisterBeanMapper;
 import org.jdbi.v3.sqlobject.customizer.Bind;
 import org.jdbi.v3.sqlobject.customizer.BindBean;

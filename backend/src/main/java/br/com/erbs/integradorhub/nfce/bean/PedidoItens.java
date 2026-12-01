@@ -1,4 +1,4 @@
-package br.com.erbs.integradorhub.bean;
+package br.com.erbs.integradorhub.nfce.bean;
 
 public class PedidoItens {
 

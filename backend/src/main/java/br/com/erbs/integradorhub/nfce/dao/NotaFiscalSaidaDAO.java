@@ -1,4 +1,4 @@
-package br.com.erbs.integradorhub.dao;
+package br.com.erbs.integradorhub.nfce.dao;
 
 import br.com.erbs.integradorhub.util.DataUtil;
 import org.jdbi.v3.sqlobject.customizer.Bind;

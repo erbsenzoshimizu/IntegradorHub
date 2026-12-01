@@ -1,6 +1,6 @@
-package br.com.erbs.integradorhub.webservice;
+package br.com.erbs.integradorhub.nfce;
 
-import br.com.erbs.integradorhub.dao.NotaFiscalSaidaDAO;
+import br.com.erbs.integradorhub.nfce.dao.NotaFiscalSaidaDAO;
 import br.com.erbs.integradorhub.util.ConfigLoader;
 import jakarta.xml.soap.MessageFactory;
 import jakarta.xml.soap.SOAPBody;

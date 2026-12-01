@@ -1,14 +1,14 @@
 package br.com.erbs.integradorhub.config;
 
-import br.com.erbs.integradorhub.dao.HubDAO;
+import br.com.erbs.integradorhub.nfce.dao.HubDAO;
 import br.com.erbs.integradorhub.manutencao.ManutencaoPr0DAO;
 import br.com.erbs.integradorhub.comprova.NotaComprovaDAO;
-import br.com.erbs.integradorhub.dao.NotaFiscalChaveDAO;
-import br.com.erbs.integradorhub.dao.NotaFiscalSaidaDAO;
-import br.com.erbs.integradorhub.dao.PedidoDAO;
-import br.com.erbs.integradorhub.dao.PedidoErpDAO;
-import br.com.erbs.integradorhub.dao.PedidoItensDAO;
-import br.com.erbs.integradorhub.dao.PedidoSerieDAO;
+import br.com.erbs.integradorhub.nfce.dao.NotaFiscalChaveDAO;
+import br.com.erbs.integradorhub.nfce.dao.NotaFiscalSaidaDAO;
+import br.com.erbs.integradorhub.nfce.dao.PedidoDAO;
+import br.com.erbs.integradorhub.nfce.dao.PedidoErpDAO;
+import br.com.erbs.integradorhub.nfce.dao.PedidoItensDAO;
+import br.com.erbs.integradorhub.nfce.dao.PedidoSerieDAO;
 import br.com.erbs.integradorhub.util.ConfigLoader;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;

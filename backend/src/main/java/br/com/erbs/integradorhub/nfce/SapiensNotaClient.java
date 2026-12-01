@@ -1,8 +1,8 @@
-package br.com.erbs.integradorhub.webservice;
+package br.com.erbs.integradorhub.nfce;
 
-import br.com.erbs.integradorhub.bean.Pedido;
-import br.com.erbs.integradorhub.bean.PedidoItens;
-import br.com.erbs.integradorhub.bean.PedidoSerie;
+import br.com.erbs.integradorhub.nfce.bean.Pedido;
+import br.com.erbs.integradorhub.nfce.bean.PedidoItens;
+import br.com.erbs.integradorhub.nfce.bean.PedidoSerie;
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPMessage;
 import org.slf4j.Logger;

@@ -1,7 +1,6 @@
-package br.com.erbs.integradorhub.processador;
+package br.com.erbs.integradorhub.nfce;
 
 import br.com.erbs.integradorhub.util.FileUtil;
-import br.com.erbs.integradorhub.webservice.SdeClient;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;

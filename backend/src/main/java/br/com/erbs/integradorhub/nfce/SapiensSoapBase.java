@@ -1,4 +1,4 @@
-package br.com.erbs.integradorhub.webservice;
+package br.com.erbs.integradorhub.nfce;
 
 import br.com.erbs.integradorhub.util.ConfigLoader;
 import jakarta.xml.soap.MessageFactory;

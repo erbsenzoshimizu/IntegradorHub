@@ -1,7 +1,7 @@
-package br.com.erbs.integradorhub.scheduler;
+package br.com.erbs.integradorhub.nfce;
 
-import br.com.erbs.integradorhub.service.PedidoService;
-import br.com.erbs.integradorhub.service.NfceXmlService;
+import br.com.erbs.integradorhub.scheduler.ExecutorCiclo;
+
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 

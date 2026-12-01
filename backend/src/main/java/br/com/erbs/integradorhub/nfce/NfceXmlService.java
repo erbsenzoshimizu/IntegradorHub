@@ -1,6 +1,5 @@
-package br.com.erbs.integradorhub.service;
+package br.com.erbs.integradorhub.nfce;
 
-import br.com.erbs.integradorhub.processador.ProcessadorXml;
 import br.com.erbs.integradorhub.util.ConfigLoader;
 import br.com.erbs.integradorhub.util.FileUtil;
 import jakarta.annotation.PostConstruct;
@@ -17,7 +16,7 @@ import java.nio.file.Paths;
  * autoriza (Autorizar) os documentos em background.
  *
  * <p>Esta classe contem apenas logica de negocio. O agendamento (trigger)
- * do ciclo XML esta em {@link br.com.erbs.integradorhub.scheduler.NfceScheduler},
+ * do ciclo XML esta em {@link br.com.erbs.integradorhub.nfce.NfceScheduler},
  * que o dispara a cada 10 segundos via {@code ExecutorCiclo}.</p>
  */
 @Service
