@@ -1,7 +1,7 @@
 package br.com.erbs.integradorhub.processador;
 
 import br.com.erbs.integradorhub.util.FileUtil;
-import br.com.erbs.integradorhub.webservice.WebServiceSDE;
+import br.com.erbs.integradorhub.webservice.SdeClient;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
@@ -32,10 +32,10 @@ public class ProcessadorXml {
 
     private static final Logger logger = LoggerFactory.getLogger(ProcessadorXml.class);
 
-    private final WebServiceSDE webServiceSDE;
+    private final SdeClient sdeClient;
 
-    public ProcessadorXml(WebServiceSDE webServiceSDE) {
-        this.webServiceSDE = webServiceSDE;
+    public ProcessadorXml(SdeClient sdeClient) {
+        this.sdeClient = sdeClient;
     }
 
     public void processarXml(String arquivoEntrada, String arquivoSaida) {
@@ -183,7 +183,7 @@ public class ProcessadorXml {
 
 
         // Define o destino com base no resultado
-        String destino = webServiceSDE.autorizarDocumento(xml, cnpjFilial) ? arquivoSucesso : arquivoFalha;
+        String destino = sdeClient.autorizarDocumento(xml, cnpjFilial) ? arquivoSucesso : arquivoFalha;
         File outFile = new File(destino);
 
         if (!FileUtil.verificarOuCriarDiretorio(outFile.getParentFile())) {

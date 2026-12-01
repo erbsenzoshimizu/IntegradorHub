@@ -3,9 +3,9 @@ package br.com.erbs.integradorhub.webservice;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Payload do endpoint sendTextGrupo da API ConnectZap.
+ * Payload do endpoint sendTextGrupo da API de WhatsApp.
  */
-public class ZapSendGrupo {
+public class WhatsAppMensagemGrupo {
 
     @JsonProperty("SessionName")
     private String sessionName;

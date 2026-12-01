@@ -24,9 +24,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Component
-public class WebServiceSDE {
+public class SdeClient {
 
-    private static final Logger logger = LoggerFactory.getLogger(WebServiceSDE.class);
+    private static final Logger logger = LoggerFactory.getLogger(SdeClient.class);
 
     private final String BASE_URL = ConfigLoader.get("urlSdeWS");
     private static final String NAMESPACE = "http://www.senior.com.br/nfe";

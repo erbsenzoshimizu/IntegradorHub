@@ -3,15 +3,13 @@ package br.com.erbs.integradorhub.service;
 import br.com.erbs.integradorhub.bean.ManutencaoPr0;
 import br.com.erbs.integradorhub.dao.ManutencaoPr0DAO;
 import br.com.erbs.integradorhub.util.ConfigLoader;
-import br.com.erbs.integradorhub.webservice.ConnectZapClient;
+import br.com.erbs.integradorhub.webservice.WhatsAppClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Ciclo de escalonamento de manutencoes PR0 em grupos WhatsApp.
@@ -25,50 +23,33 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * a manutencao sai da escalada. Quando alguem assume a OS no ERP
  * ({@code usu_stareg} vira ANDAMENTO/FINALIZADO), ela deixa de aparecer na query.</p>
  *
- * <p>Se {@code connectzapSession} estiver vazia no ambiente ativo, o ciclo
+ * <p>Se {@code zapSession} estiver vazia no ambiente ativo, o ciclo
  * e ignorado antes de qualquer consulta ou gravacao (ambiente sem envio).</p>
  */
 @Service
-public class IntegradorManutencaoService {
+public class ManutencaoPr0Service {
 
-    private static final Logger logger = LoggerFactory.getLogger(IntegradorManutencaoService.class);
+    private static final Logger logger = LoggerFactory.getLogger(ManutencaoPr0Service.class);
 
     private static final int LIMITE_ESCALONAMENTO = 10;
 
-    private final AtomicBoolean processando = new AtomicBoolean(false);
 
     private final ManutencaoPr0DAO manutencaoPr0DAO;
-    private final ConnectZapClient connectZapClient;
+    private final WhatsAppClient whatsAppClient;
 
-    public IntegradorManutencaoService(ManutencaoPr0DAO manutencaoPr0DAO, ConnectZapClient connectZapClient) {
+    public ManutencaoPr0Service(ManutencaoPr0DAO manutencaoPr0DAO, WhatsAppClient whatsAppClient) {
         this.manutencaoPr0DAO = manutencaoPr0DAO;
-        this.connectZapClient = connectZapClient;
+        this.whatsAppClient = whatsAppClient;
     }
 
     /**
-     * Ciclo agendado — intervalo configuravel via zapManutencaoIntervaloMinutos.
+     * Executa o ciclo de escalonamento PR0. Disparado pelo
+     * {@link br.com.erbs.integradorhub.scheduler.ManutencaoPr0Scheduler} —
+     * esta classe contem apenas logica de negocio.
      */
-    @Scheduled(fixedDelayString = "#{T(br.com.erbs.integradorhub.util.ConfigLoader).getLong('zapManutencaoIntervaloMinutos') * 60000}")
-    public void cicloManutencao() {
-        if (!processando.compareAndSet(false, true)) {
-            logger.warn("Ciclo de manutenção PR0 anterior ainda em execução, pulando");
-            return;
-        }
-        long inicio = System.currentTimeMillis();
-        try {
-            processarPr0();
-            long duracao = System.currentTimeMillis() - inicio;
-            logger.info("Ciclo de manutenção PR0 concluído em {} ms", duracao);
-        } catch (Exception e) {
-            logger.error("Erro no ciclo de manutenção PR0: {}", e.getMessage(), e);
-        } finally {
-            processando.set(false);
-        }
-    }
-
     public void processarPr0() {
-        if (ConfigLoader.getOuPadrao("connectzapSession", "").isBlank()) {
-            logger.warn("connectzapSession não configurada neste ambiente — ciclo de manutenção PR0 ignorado (sem envio e sem gravação no banco)");
+        if (ConfigLoader.getOuPadrao("zapSession", "").isBlank()) {
+            logger.warn("zapSession não configurada neste ambiente — ciclo de manutenção PR0 ignorado (sem envio e sem gravação no banco)");
             return;
         }
 
@@ -101,7 +82,7 @@ public class IntegradorManutencaoService {
                 String grupo = grupoDoNivel(nivel);
                 String mensagem = montarMensagem(m, qtdreg, nivel);
 
-                connectZapClient.enviarTextoGrupo(grupo, mensagem);
+                whatsAppClient.enviarTextoGrupo(grupo, mensagem);
                 enviada++;
                 logger.info("Alerta PR0 da manutenção {} enviado ao grupo {} (nível {})", m.getNummnt(), nivel.getDescricao(), qtdreg);
             } catch (Exception e) {

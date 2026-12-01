@@ -27,9 +27,10 @@ IntegradorHub/
 │   │   ├── conexao/                     — JdbiFactory (static holder, Jdbi injetado pelo Spring)
 │   │   ├── dao/                         — DAOs JDBI3 (Pedido, PedidoItens, PedidoSerie, Hub, PedidoErp, NotaFiscalChave, NotaFiscalSaida)
 │   │   ├── processador/                 — ProcessadorXml (XML NFC-e)
-│   │   ├── service/                     — IntegradorService (@Service + 4x @Scheduled 10s), IntegradorPedidoService (@Service, 3 ciclos: pedidos→notas→chaves)
+│   │   ├── scheduler/                   — triggers @Scheduled (NfceScheduler: XML/pedidos/notas/chaves de NFC-e do Hub; ComprovaScheduler; ManutencaoPr0Scheduler) + ExecutorCiclo (guard/timer compartilhado)
+│   │   ├── service/                     — logica de negocio pura, sem @Scheduled (NfceXmlService: XML; PedidoService: pedidos/notas/chaves; ComprovaService e ManutencaoPr0Service: zap)
 │   │   ├── util/                        — ConfigLoader, FileUtil, DataUtil
-│   │   └── webservice/                  — clients SOAP como beans (WsSapiensBase, WsPedidoErp, WsNotaErp, WebServiceSDE), ConnectZapClient + DTOs zap (ZapSend, ZapSendGrupo, ZapStatus)
+│   │   └── webservice/                  — clients SOAP como beans (SapiensSoapBase, SapiensPedidoClient, SapiensNotaClient, SdeClient), WhatsAppClient + DTOs (WhatsAppMensagem, WhatsAppMensagemGrupo, WhatsAppRetorno)
 │   └── src/main/resources/
 │       ├── application.properties       — config Spring Boot (headless, graceful shutdown)
 │       ├── integrador_config.properties — credenciais e configurações de negócio (NUNCA commitar)
@@ -126,7 +127,7 @@ Se durante a implementação forem encontrados outros problemas ou oportunidades
 ### SOAP / Web Services
 
 - Usar SAAJ (`jakarta.xml.soap.SOAPMessage`) para construir requisições — NUNCA usar `StringBuilder` para XML de SOAP.
-- Usar os helpers de `WsSapiensBase`: `criarMensagem()`, `criarOperacao()`, `addElement()`.
+- Usar os helpers de `SapiensSoapBase`: `criarMensagem()`, `criarOperacao()`, `addElement()`.
 - Escaping de caracteres especiais é automático via SAAJ.
 - Sempre fechar `SOAPConnection` no `finally`.
 - UTF-8 explícito em todas as operações de XML.
@@ -137,7 +138,7 @@ Se durante a implementação forem encontrados outros problemas ou oportunidades
 - O Spring Boot 4 usa **Jackson 3** (`tools.jackson.core:jackson-databind`): imports `tools.jackson.databind.*` — NÃO `com.fasterxml.jackson.databind.*` (não existe no classpath).
 - Exceção: as anotações continuam no pacote legado `com.fasterxml.jackson.annotation.*` (`@JsonProperty`, `@JsonIgnoreProperties`) — Jackson 3 as lê normalmente.
 - `ObjectMapper` é construído via `JsonMapper.builder().disable(...).build()` — os métodos `configure()` do Jackson 2 não existem mais.
-- Para HTTP REST, usar `java.net.http.HttpClient` (Java 17) — ver `ConnectZapClient` como referência.
+- Para HTTP REST, usar `java.net.http.HttpClient` (Java 17) — ver `WhatsAppClient` como referência.
 
 ### Logs
 

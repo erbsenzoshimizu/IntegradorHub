@@ -22,9 +22,9 @@ import java.util.Locale;
  * Endpoint: sapiens_Synccom_senior_g5_co_mcm_ven_notafiscal
  */
 @Component
-public class WsNotaErp extends WsSapiensBase {
+public class SapiensNotaClient extends SapiensSoapBase {
 
-    private static final Logger logger = LoggerFactory.getLogger(WsNotaErp.class);
+    private static final Logger logger = LoggerFactory.getLogger(SapiensNotaClient.class);
 
     private static final String ENDPOINT = "sapiens_Synccom_senior_g5_co_mcm_ven_notafiscal";
     private static final String OPERACAO = "GravarNotasFiscaisSaida";

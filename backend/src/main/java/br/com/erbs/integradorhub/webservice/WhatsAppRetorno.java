@@ -4,11 +4,11 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Retorno da API ConnectZap (sendText / sendTextGrupo).
+ * Retorno da API de WhatsApp (sendText / sendTextGrupo).
  * erro=true indica erro funcional (ex: numero invalido) — retentar nao adianta.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class ZapStatus {
+public class WhatsAppRetorno {
 
     @JsonProperty("erro")
     private boolean erro;

@@ -3,10 +3,10 @@ package br.com.erbs.integradorhub.webservice;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
- * Payload do endpoint sendText da API ConnectZap.
+ * Payload do endpoint sendText da API de WhatsApp.
  * Os nomes JSON seguem o contrato da API (SessionName com S maiusculo).
  */
-public class ZapSend {
+public class WhatsAppMensagem {
 
     @JsonProperty("SessionName")
     private String sessionName;

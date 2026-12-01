@@ -10,9 +10,9 @@ import br.com.erbs.integradorhub.dao.PedidoDAO;
 import br.com.erbs.integradorhub.dao.PedidoErpDAO;
 import br.com.erbs.integradorhub.dao.PedidoItensDAO;
 import br.com.erbs.integradorhub.dao.PedidoSerieDAO;
-import br.com.erbs.integradorhub.webservice.WsNotaErp;
-import br.com.erbs.integradorhub.webservice.WsPedidoErp;
-import br.com.erbs.integradorhub.webservice.WsSapiensBase;
+import br.com.erbs.integradorhub.webservice.SapiensNotaClient;
+import br.com.erbs.integradorhub.webservice.SapiensPedidoClient;
+import br.com.erbs.integradorhub.webservice.SapiensSoapBase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -30,9 +30,9 @@ import java.util.List;
  * Ciclo 3: Pedidos FECHADO sem chave -> busca da chave de acesso em e140ide
  */
 @Service
-public class IntegradorPedidoService {
+public class PedidoService {
 
-    private static final Logger logger = LoggerFactory.getLogger(IntegradorPedidoService.class);
+    private static final Logger logger = LoggerFactory.getLogger(PedidoService.class);
 
     private final PedidoDAO pedidoDAO;
     private final PedidoItensDAO pedidoItensDAO;
@@ -40,25 +40,25 @@ public class IntegradorPedidoService {
     private final HubDAO hubDAO;
     private final PedidoErpDAO pedidoErpDAO;
     private final NotaFiscalChaveDAO notaFiscalChaveDAO;
-    private final WsPedidoErp wsPedidoErp;
-    private final WsNotaErp wsNotaErp;
+    private final SapiensPedidoClient sapiensPedidoClient;
+    private final SapiensNotaClient sapiensNotaClient;
 
-    public IntegradorPedidoService(PedidoDAO pedidoDAO,
+    public PedidoService(PedidoDAO pedidoDAO,
                                    PedidoItensDAO pedidoItensDAO,
                                    PedidoSerieDAO pedidoSerieDAO,
                                    HubDAO hubDAO,
                                    PedidoErpDAO pedidoErpDAO,
                                    NotaFiscalChaveDAO notaFiscalChaveDAO,
-                                   WsPedidoErp wsPedidoErp,
-                                   WsNotaErp wsNotaErp) {
+                                   SapiensPedidoClient sapiensPedidoClient,
+                                   SapiensNotaClient sapiensNotaClient) {
         this.pedidoDAO = pedidoDAO;
         this.pedidoItensDAO = pedidoItensDAO;
         this.pedidoSerieDAO = pedidoSerieDAO;
         this.hubDAO = hubDAO;
         this.pedidoErpDAO = pedidoErpDAO;
         this.notaFiscalChaveDAO = notaFiscalChaveDAO;
-        this.wsPedidoErp = wsPedidoErp;
-        this.wsNotaErp = wsNotaErp;
+        this.sapiensPedidoClient = sapiensPedidoClient;
+        this.sapiensNotaClient = sapiensNotaClient;
     }
 
     /**
@@ -135,10 +135,10 @@ public class IntegradorPedidoService {
         atribuirSequenciaSapiens(pedido.getCodigo(), itens);
 
         // Gera pedido no Sapiens
-        String retorno = wsPedidoErp.gerarPedidoSapiens(pedido, itens);
-        String numPedStr = WsSapiensBase.extrairValorTag(retorno, "numPed");
-        String statusRetorno = WsSapiensBase.extrairValorTag(retorno, "retorno");
-        String msgRet = WsSapiensBase.extrairValorTag(retorno, "msgRet");
+        String retorno = sapiensPedidoClient.gerarPedidoSapiens(pedido, itens);
+        String numPedStr = SapiensSoapBase.extrairValorTag(retorno, "numPed");
+        String statusRetorno = SapiensSoapBase.extrairValorTag(retorno, "retorno");
+        String msgRet = SapiensSoapBase.extrairValorTag(retorno, "msgRet");
 
         int pedidoNumero = 0;
         if ("OK".equals(msgRet) && !numPedStr.isEmpty()) {
@@ -254,10 +254,10 @@ public class IntegradorPedidoService {
             return;
         }
 
-        String retornoNota = wsNotaErp.gerarNotasSapiens(pedido, itens, series);
-        String numNfv = WsSapiensBase.extrairValorTag(retornoNota, "numNfv");
-        String mensagemRetorno = WsSapiensBase.extrairValorTag(retornoNota, "mensagemRetorno");
-        String retorno = WsSapiensBase.extrairValorTag(retornoNota, "retorno");
+        String retornoNota = sapiensNotaClient.gerarNotasSapiens(pedido, itens, series);
+        String numNfv = SapiensSoapBase.extrairValorTag(retornoNota, "numNfv");
+        String mensagemRetorno = SapiensSoapBase.extrairValorTag(retornoNota, "mensagemRetorno");
+        String retorno = SapiensSoapBase.extrairValorTag(retornoNota, "retorno");
 
         int nota = 0;
         try {

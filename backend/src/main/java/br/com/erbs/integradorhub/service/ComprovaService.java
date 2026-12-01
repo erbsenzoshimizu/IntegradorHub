@@ -1,20 +1,18 @@
 package br.com.erbs.integradorhub.service;
 
 import br.com.erbs.integradorhub.bean.NotaComprova;
-import br.com.erbs.integradorhub.webservice.ZapStatus;
+import br.com.erbs.integradorhub.webservice.WhatsAppRetorno;
 import br.com.erbs.integradorhub.dao.NotaComprovaDAO;
 import br.com.erbs.integradorhub.util.ConfigLoader;
-import br.com.erbs.integradorhub.webservice.ConnectZapClient;
+import br.com.erbs.integradorhub.webservice.WhatsAppClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Ciclo de comprova: envio de mensagem WhatsApp ao cliente pedindo a
@@ -29,23 +27,22 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * esgota as tentativas imediatamente, pois retentar nao adianta.</p>
  *
  * <p>O ciclo so executa se {@code zapComprovaAtivo=true} no ambiente ativo
- * (ausente ou outro valor = desabilitado). Se {@code connectzapSession}
+ * (ausente ou outro valor = desabilitado). Se {@code zapSession}
  * estiver vazia, o ciclo tambem e ignorado — sempre antes de qualquer
  * consulta ou gravacao.</p>
  */
 @Service
-public class IntegradorComprovaService {
+public class ComprovaService {
 
-    private static final Logger logger = LoggerFactory.getLogger(IntegradorComprovaService.class);
+    private static final Logger logger = LoggerFactory.getLogger(ComprovaService.class);
 
-    private final AtomicBoolean processando = new AtomicBoolean(false);
 
     private final NotaComprovaDAO notaComprovaDAO;
-    private final ConnectZapClient connectZapClient;
+    private final WhatsAppClient whatsAppClient;
 
-    public IntegradorComprovaService(NotaComprovaDAO notaComprovaDAO, ConnectZapClient connectZapClient) {
+    public ComprovaService(NotaComprovaDAO notaComprovaDAO, WhatsAppClient whatsAppClient) {
         this.notaComprovaDAO = notaComprovaDAO;
-        this.connectZapClient = connectZapClient;
+        this.whatsAppClient = whatsAppClient;
     }
 
     private enum Resultado {
@@ -53,34 +50,18 @@ public class IntegradorComprovaService {
     }
 
     /**
-     * Ciclo agendado — intervalo configuravel via zapComprovaIntervaloMinutos.
+     * Executa o ciclo de comprova. Disparado pelo
+     * {@link br.com.erbs.integradorhub.scheduler.ComprovaScheduler} —
+     * esta classe contem apenas logica de negocio.
      */
-    @Scheduled(fixedDelayString = "#{T(br.com.erbs.integradorhub.util.ConfigLoader).getLong('zapComprovaIntervaloMinutos') * 60000}")
-    public void cicloComprova() {
-        if (!processando.compareAndSet(false, true)) {
-            logger.warn("Ciclo de comprova anterior ainda em execução, pulando");
-            return;
-        }
-        long inicio = System.currentTimeMillis();
-        try {
-            processarComprovas();
-            long duracao = System.currentTimeMillis() - inicio;
-            logger.info("Ciclo de comprova concluído em {} ms", duracao);
-        } catch (Exception e) {
-            logger.error("Erro no ciclo de comprova: {}", e.getMessage(), e);
-        } finally {
-            processando.set(false);
-        }
-    }
-
     public void processarComprovas() {
         if (!"true".equalsIgnoreCase(ConfigLoader.getOuPadrao("zapComprovaAtivo", "false").trim())) {
             logger.info("Envio de comprova desabilitado neste ambiente (zapComprovaAtivo) — ciclo ignorado");
             return;
         }
 
-        if (ConfigLoader.getOuPadrao("connectzapSession", "").isBlank()) {
-            logger.warn("connectzapSession não configurada neste ambiente — ciclo de comprova ignorado (sem envio e sem gravação no banco)");
+        if (ConfigLoader.getOuPadrao("zapSession", "").isBlank()) {
+            logger.warn("zapSession não configurada neste ambiente — ciclo de comprova ignorado (sem envio e sem gravação no banco)");
             return;
         }
 
@@ -123,9 +104,9 @@ public class IntegradorComprovaService {
         String link = ConfigLoader.get("portalComprovaUrl") + nota.getChave();
         String mensagem = montarMensagem(nota, link);
 
-        ZapStatus status;
+        WhatsAppRetorno status;
         try {
-            status = connectZapClient.enviarTexto(telefone, mensagem);
+            status = whatsAppClient.enviarTexto(telefone, mensagem);
         } catch (Exception e) {
             logger.warn("Falha técnica ao enviar comprova da nota {} para {}: {}", nota.getNota(), telefone, e.getMessage());
             registrarTentativaComFalha(nota);
@@ -164,7 +145,7 @@ public class IntegradorComprovaService {
                 + " Conte sempre conosco!";
     }
 
-    private void registrarSucesso(NotaComprova nota, ZapStatus status, String telefone) {
+    private void registrarSucesso(NotaComprova nota, WhatsAppRetorno status, String telefone) {
         String dataHora = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
         String mensagemId = (status.getMsgID() != null ? status.getMsgID() : "SEM_ID")
                 + " as " + dataHora + " para " + telefone;
@@ -192,7 +173,7 @@ public class IntegradorComprovaService {
         }
         try {
             Thread.sleep(200);
-            connectZapClient.enviarTexto(backupPhone, mensagem);
+            whatsAppClient.enviarTexto(backupPhone, mensagem);
             Thread.sleep(200);
         } catch (Exception e) {
             logger.warn("Erro no envio da cópia backup: {}", e.getMessage());

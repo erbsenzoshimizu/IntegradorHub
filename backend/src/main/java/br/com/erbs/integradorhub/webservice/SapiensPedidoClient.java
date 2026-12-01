@@ -19,9 +19,9 @@ import java.util.Locale;
  * Endpoint: sapiens_Synccom_senior_g5_co_mcm_ven_pedidos
  */
 @Component
-public class WsPedidoErp extends WsSapiensBase {
+public class SapiensPedidoClient extends SapiensSoapBase {
 
-    private static final Logger logger = LoggerFactory.getLogger(WsPedidoErp.class);
+    private static final Logger logger = LoggerFactory.getLogger(SapiensPedidoClient.class);
 
     private static final String ENDPOINT = "sapiens_Synccom_senior_g5_co_mcm_ven_pedidos";
     private static final String OPERACAO = "GravarPedidos_11";

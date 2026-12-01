@@ -26,9 +26,9 @@ import java.io.StringWriter;
  * Base para chamadas SOAP aos web services do Sapiens (Senior G5).
  * As mensagens são construídas via SAAJ (SOAPMessage) e enviadas via SOAPConnection.
  */
-public abstract class WsSapiensBase {
+public abstract class SapiensSoapBase {
 
-    private static final Logger logger = LoggerFactory.getLogger(WsSapiensBase.class);
+    private static final Logger logger = LoggerFactory.getLogger(SapiensSoapBase.class);
 
     protected static final String NS_SER = "ser";
     protected static final String NS_URI = "http://services.senior.com.br";
