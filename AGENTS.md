@@ -133,6 +133,13 @@ Se durante a implementação forem encontrados outros problemas ou oportunidades
 - UTF-8 explícito em todas as operações de XML.
 - Imports Jakarta (`jakarta.xml.soap.*`, `jakarta.xml.ws.*`) — NUNCA usar `javax.xml.soap.*` ou `javax.xml.ws.*`.
 
+### JSON / REST
+
+- O Spring Boot 4 usa **Jackson 3** (`tools.jackson.core:jackson-databind`): imports `tools.jackson.databind.*` — NÃO `com.fasterxml.jackson.databind.*` (não existe no classpath).
+- Exceção: as anotações continuam no pacote legado `com.fasterxml.jackson.annotation.*` (`@JsonProperty`, `@JsonIgnoreProperties`) — Jackson 3 as lê normalmente.
+- `ObjectMapper` é construído via `JsonMapper.builder().disable(...).build()` — os métodos `configure()` do Jackson 2 não existem mais.
+- Para HTTP REST, usar `java.net.http.HttpClient` (Java 17) — ver `ConnectZapClient` como referência.
+
 ### Logs
 
 - Usar SLF4J (`LoggerFactory.getLogger()`) — NUNCA `System.out.println`.

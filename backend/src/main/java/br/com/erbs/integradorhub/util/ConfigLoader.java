@@ -68,4 +68,24 @@ public class ConfigLoader {
         }
         return properties.getProperty("ambiente", "1");
     }
+
+    public static int getInt(String chave) {
+        return Integer.parseInt(get(chave).trim());
+    }
+
+    public static long getLong(String chave) {
+        return Long.parseLong(get(chave).trim());
+    }
+
+    /**
+     * Retorna o valor da chave ou o padrao informado quando a chave nao existir.
+     * Diferente de {@link #get(String)}, nao lanca excecao para chave ausente.
+     */
+    public static String getOuPadrao(String chave, String padrao) {
+        try {
+            return get(chave);
+        } catch (RuntimeException e) {
+            return padrao;
+        }
+    }
 }

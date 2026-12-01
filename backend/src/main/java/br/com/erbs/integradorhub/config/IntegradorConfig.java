@@ -2,6 +2,8 @@ package br.com.erbs.integradorhub.config;
 
 import br.com.erbs.integradorhub.conexao.JdbiFactory;
 import br.com.erbs.integradorhub.dao.HubDAO;
+import br.com.erbs.integradorhub.dao.ManutencaoPr0DAO;
+import br.com.erbs.integradorhub.dao.NotaComprovaDAO;
 import br.com.erbs.integradorhub.dao.NotaFiscalChaveDAO;
 import br.com.erbs.integradorhub.dao.NotaFiscalSaidaDAO;
 import br.com.erbs.integradorhub.dao.PedidoDAO;
@@ -127,12 +129,22 @@ public class IntegradorConfig implements SchedulingConfigurer {
         return jdbi.onDemand(NotaFiscalSaidaDAO.class);
     }
 
-    // ===== TaskScheduler com pool de 4 threads (um por ciclo) =====
+    @Bean
+    public NotaComprovaDAO notaComprovaDAO(Jdbi jdbi) {
+        return jdbi.onDemand(NotaComprovaDAO.class);
+    }
+
+    @Bean
+    public ManutencaoPr0DAO manutencaoPr0DAO(Jdbi jdbi) {
+        return jdbi.onDemand(ManutencaoPr0DAO.class);
+    }
+
+    // ===== TaskScheduler com pool de 6 threads (um por ciclo) =====
 
     @Bean
     public ThreadPoolTaskScheduler taskScheduler() {
         ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
-        scheduler.setPoolSize(4);
+        scheduler.setPoolSize(6);
         scheduler.setThreadNamePrefix("Integrador-");
         scheduler.setWaitForTasksToCompleteOnShutdown(true);
         scheduler.setAwaitTerminationSeconds(30);
