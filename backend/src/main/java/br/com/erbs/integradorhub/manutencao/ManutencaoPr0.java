@@ -1,4 +1,4 @@
-package br.com.erbs.integradorhub.bean;
+package br.com.erbs.integradorhub.manutencao;
 
 /**
  * Manutencao com criticidade PR0 (e103emt/e900cop) para escalonamento

@@ -1,6 +1,5 @@
-package br.com.erbs.integradorhub.dao;
+package br.com.erbs.integradorhub.manutencao;
 
-import br.com.erbs.integradorhub.bean.ManutencaoPr0;
 import org.jdbi.v3.sqlobject.config.RegisterBeanMapper;
 import org.jdbi.v3.sqlobject.customizer.Bind;
 import org.jdbi.v3.sqlobject.statement.SqlQuery;

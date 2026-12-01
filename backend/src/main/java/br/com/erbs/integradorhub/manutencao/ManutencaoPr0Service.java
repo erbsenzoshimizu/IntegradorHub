@@ -1,7 +1,5 @@
-package br.com.erbs.integradorhub.service;
+package br.com.erbs.integradorhub.manutencao;
 
-import br.com.erbs.integradorhub.bean.ManutencaoPr0;
-import br.com.erbs.integradorhub.dao.ManutencaoPr0DAO;
 import br.com.erbs.integradorhub.util.ConfigLoader;
 import br.com.erbs.integradorhub.whatsapp.WhatsAppClient;
 import org.slf4j.Logger;
@@ -44,7 +42,7 @@ public class ManutencaoPr0Service {
 
     /**
      * Executa o ciclo de escalonamento PR0. Disparado pelo
-     * {@link br.com.erbs.integradorhub.scheduler.ManutencaoPr0Scheduler} —
+     * {@link br.com.erbs.integradorhub.manutencao.ManutencaoPr0Scheduler} —
      * esta classe contem apenas logica de negocio.
      */
     public void processarPr0() {
