@@ -33,23 +33,23 @@ public abstract class WsSapiensBase {
     protected static final String NS_SER = "ser";
     protected static final String NS_URI = "http://services.senior.com.br";
 
-    protected static String getHost() {
+    protected String getHost() {
         return ConfigLoader.get("sapiensHost");
     }
 
-    protected static String getPort() {
+    protected String getPort() {
         return ConfigLoader.get("sapiensPort");
     }
 
-    protected static String getUser() {
+    protected String getUser() {
         return ConfigLoader.get("sapiensUser");
     }
 
-    protected static String getPassword() {
+    protected String getPassword() {
         return ConfigLoader.get("sapiensPassword");
     }
 
-    protected static String getBaseUrl() {
+    protected String getBaseUrl() {
         return "http://" + getHost() + ":" + getPort() + "/g5-senior-services/";
     }
 
@@ -57,7 +57,7 @@ public abstract class WsSapiensBase {
      * Cria uma nova SOAPMessage com o envelope e namespace 'ser' já configurados.
      * O body estará vazio, pronto para adicionar a operação.
      */
-    protected static SOAPMessage criarMensagem() throws SOAPException {
+    protected SOAPMessage criarMensagem() throws SOAPException {
         MessageFactory factory = MessageFactory.newInstance();
         SOAPMessage message = factory.createMessage();
         SOAPEnvelope envelope = message.getSOAPPart().getEnvelope();
@@ -69,7 +69,7 @@ public abstract class WsSapiensBase {
     /**
      * Cria o elemento raiz da operação no body (ex: ser:GravarPedidos_11).
      */
-    protected static SOAPElement criarOperacao(SOAPMessage message, String operacao) throws SOAPException {
+    protected SOAPElement criarOperacao(SOAPMessage message, String operacao) throws SOAPException {
         SOAPBody body = message.getSOAPBody();
         return body.addChildElement(operacao, NS_SER, NS_URI);
     }
@@ -78,7 +78,7 @@ public abstract class WsSapiensBase {
      * Adiciona um elemento de texto simples a um parent.
      * Se valor for null, adiciona string vazia.
      */
-    protected static SOAPElement addElement(SOAPElement parent, String nome, String valor) throws SOAPException {
+    protected SOAPElement addElement(SOAPElement parent, String nome, String valor) throws SOAPException {
         SOAPElement el = parent.addChildElement(nome);
         el.addTextNode(valor == null ? "" : valor);
         return el;
@@ -87,14 +87,14 @@ public abstract class WsSapiensBase {
     /**
      * Adiciona um elemento de texto simples a um parent (versão int).
      */
-    protected static SOAPElement addElement(SOAPElement parent, String nome, int valor) throws SOAPException {
+    protected SOAPElement addElement(SOAPElement parent, String nome, int valor) throws SOAPException {
         return addElement(parent, nome, String.valueOf(valor));
     }
 
     /**
      * Adiciona um elemento de texto simples a um parent (versão double formatado).
      */
-    protected static SOAPElement addElement(SOAPElement parent, String nome, double valor, String formato) throws SOAPException {
+    protected SOAPElement addElement(SOAPElement parent, String nome, double valor, String formato) throws SOAPException {
         java.text.DecimalFormat fmt = new java.text.DecimalFormat(formato,
                 java.text.DecimalFormatSymbols.getInstance(new java.util.Locale("pt", "BR")));
         return addElement(parent, nome, fmt.format(valor));
@@ -104,7 +104,7 @@ public abstract class WsSapiensBase {
      * Envia uma SOAPMessage ao Sapiens e retorna o XML de resposta como String.
      * Em caso de erro, loga a requisição completa em ERROR (não só em DEBUG).
      */
-    protected static String chamarSapiens(SOAPMessage message, String endpoint) throws Exception {
+    protected String chamarSapiens(SOAPMessage message, String endpoint) throws Exception {
         String url = getBaseUrl() + endpoint;
         logger.info("Chamando Sapiens: {}", url);
 
@@ -159,7 +159,7 @@ public abstract class WsSapiensBase {
     /**
      * Converte uma SOAPMessage em String.
      */
-    protected static String mensagemParaString(SOAPMessage message) throws Exception {
+    protected String mensagemParaString(SOAPMessage message) throws Exception {
         StringWriter sw = new StringWriter();
         TransformerFactory tf = TransformerFactory.newInstance();
         Transformer transformer = tf.newTransformer();

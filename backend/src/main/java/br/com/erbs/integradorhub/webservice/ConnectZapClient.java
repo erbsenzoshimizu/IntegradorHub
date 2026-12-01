@@ -1,8 +1,5 @@
 package br.com.erbs.integradorhub.webservice;
 
-import br.com.erbs.integradorhub.bean.ZapSend;
-import br.com.erbs.integradorhub.bean.ZapSendGrupo;
-import br.com.erbs.integradorhub.bean.ZapStatus;
 import br.com.erbs.integradorhub.util.ConfigLoader;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
@@ -10,6 +7,7 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -29,6 +27,7 @@ import java.time.Duration;
  * (erro funcional, ex: numero invalido). Excecao so e lancada em falha de
  * rede/timeout ou corpo nao parseavel — tratada como falha tecnica retentavel.</p>
  */
+@Component
 public class ConnectZapClient {
 
     private static final Logger logger = LoggerFactory.getLogger(ConnectZapClient.class);
@@ -46,7 +45,7 @@ public class ConnectZapClient {
     /**
      * Envia mensagem de texto para um numero individual (sendText).
      */
-    public static ZapStatus enviarTexto(String phonefull, String msg) throws Exception {
+    public ZapStatus enviarTexto(String phonefull, String msg) throws Exception {
         ZapSend payload = new ZapSend();
         payload.setSessionName(ConfigLoader.get("connectzapSession"));
         payload.setPhonefull(phonefull);
@@ -57,7 +56,7 @@ public class ConnectZapClient {
     /**
      * Envia mensagem de texto para um grupo (sendTextGrupo).
      */
-    public static ZapStatus enviarTextoGrupo(String groupId, String msg) throws Exception {
+    public ZapStatus enviarTextoGrupo(String groupId, String msg) throws Exception {
         ZapSendGrupo payload = new ZapSendGrupo();
         payload.setSessionName(ConfigLoader.get("connectzapSession"));
         payload.setGroupId(groupId);
@@ -65,7 +64,7 @@ public class ConnectZapClient {
         return enviar(ConfigLoader.get("connectzapUrlGrupo"), payload);
     }
 
-    private static ZapStatus enviar(String url, Object payload) throws Exception {
+    private ZapStatus enviar(String url, Object payload) throws Exception {
         String json = mapper.writeValueAsString(payload);
 
         HttpRequest request = HttpRequest.newBuilder()
@@ -99,7 +98,7 @@ public class ConnectZapClient {
      * Faz o parse do retorno, que pode vir na raiz ou aninhado no objeto "Status".
      * Retorna null se o corpo nao for um JSON valido.
      */
-    static ZapStatus tentarParseStatus(String body) {
+    ZapStatus tentarParseStatus(String body) {
         if (body == null || body.isBlank()) {
             return null;
         }

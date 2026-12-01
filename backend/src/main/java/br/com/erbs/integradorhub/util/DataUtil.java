@@ -1,4 +1,4 @@
-package br.com.erbs.integradorhub.utilitarios;
+package br.com.erbs.integradorhub.util;
 
 import java.time.LocalTime;
 

@@ -6,6 +6,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -17,6 +18,7 @@ import java.util.Locale;
  * Operação: GravarPedidos_11
  * Endpoint: sapiens_Synccom_senior_g5_co_mcm_ven_pedidos
  */
+@Component
 public class WsPedidoErp extends WsSapiensBase {
 
     private static final Logger logger = LoggerFactory.getLogger(WsPedidoErp.class);
@@ -30,7 +32,7 @@ public class WsPedidoErp extends WsSapiensBase {
         return fmt.format(valor);
     }
 
-    public static String gerarPedidoSapiens(Pedido pedido, List<PedidoItens> pedidoItens) throws Exception {
+    public String gerarPedidoSapiens(Pedido pedido, List<PedidoItens> pedidoItens) throws Exception {
         SOAPMessage message = criarMensagem();
         SOAPElement operacao = criarOperacao(message, OPERACAO);
 

@@ -1,4 +1,4 @@
-package br.com.erbs.integradorhub.bean;
+package br.com.erbs.integradorhub.webservice;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;

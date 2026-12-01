@@ -1,6 +1,6 @@
 package br.com.erbs.integradorhub.processador;
 
-import br.com.erbs.integradorhub.utilitarios.FileUtil;
+import br.com.erbs.integradorhub.util.FileUtil;
 import br.com.erbs.integradorhub.webservice.WebServiceSDE;
 import java.io.File;
 import java.io.IOException;
@@ -20,17 +20,25 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
+@Component
 public class ProcessadorXml {
 
     private static final Logger logger = LoggerFactory.getLogger(ProcessadorXml.class);
 
-    public static void processarXml(String arquivoEntrada, String arquivoSaida) {
+    private final WebServiceSDE webServiceSDE;
+
+    public ProcessadorXml(WebServiceSDE webServiceSDE) {
+        this.webServiceSDE = webServiceSDE;
+    }
+
+    public void processarXml(String arquivoEntrada, String arquivoSaida) {
 
         try {
             String namespace = "http://www.portalfiscal.inf.br/nfe";
@@ -148,7 +156,7 @@ public class ProcessadorXml {
         }
     }
 
-    public static void autorizarXml(String arquivoEntrada, String arquivoSucesso, String arquivoFalha) throws ParserConfigurationException, SAXException, IOException, TransformerConfigurationException, TransformerException {
+    public void autorizarXml(String arquivoEntrada, String arquivoSucesso, String arquivoFalha) throws ParserConfigurationException, SAXException, IOException, TransformerConfigurationException, TransformerException {
         // Carrega o XML como Document
         File xmlFile = new File(arquivoEntrada);
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -173,7 +181,6 @@ public class ProcessadorXml {
             cnpjFilial = cnpjList.item(0).getTextContent();
         }
 
-        WebServiceSDE webServiceSDE = new WebServiceSDE();
 
         // Define o destino com base no resultado
         String destino = webServiceSDE.autorizarDocumento(xml, cnpjFilial) ? arquivoSucesso : arquivoFalha;

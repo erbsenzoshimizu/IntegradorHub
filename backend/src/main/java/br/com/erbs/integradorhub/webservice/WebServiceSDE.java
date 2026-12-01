@@ -13,6 +13,7 @@ import jakarta.xml.ws.Dispatch;
 import jakarta.xml.ws.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 import org.w3c.dom.CDATASection;
 import org.w3c.dom.Document;
 import org.w3c.dom.NodeList;
@@ -22,14 +23,15 @@ import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
+@Component
 public class WebServiceSDE {
 
     private static final Logger logger = LoggerFactory.getLogger(WebServiceSDE.class);
 
-    private static final String BASE_URL = ConfigLoader.get("urlSdeWS");
+    private final String BASE_URL = ConfigLoader.get("urlSdeWS");
     private static final String NAMESPACE = "http://www.senior.com.br/nfe";
-    private static final String USER = ConfigLoader.get("wsUser");
-    private static final String PASSWORD = ConfigLoader.get("wsPassword");
+    private final String USER = ConfigLoader.get("wsUser");
+    private final String PASSWORD = ConfigLoader.get("wsPassword");
 
     private Dispatch<SOAPMessage> createDispatch(String endpoint) throws Exception {
         URL url = new URL(BASE_URL + "?wsdl");

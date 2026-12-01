@@ -40,19 +40,25 @@ public class IntegradorPedidoService {
     private final HubDAO hubDAO;
     private final PedidoErpDAO pedidoErpDAO;
     private final NotaFiscalChaveDAO notaFiscalChaveDAO;
+    private final WsPedidoErp wsPedidoErp;
+    private final WsNotaErp wsNotaErp;
 
     public IntegradorPedidoService(PedidoDAO pedidoDAO,
                                    PedidoItensDAO pedidoItensDAO,
                                    PedidoSerieDAO pedidoSerieDAO,
                                    HubDAO hubDAO,
                                    PedidoErpDAO pedidoErpDAO,
-                                   NotaFiscalChaveDAO notaFiscalChaveDAO) {
+                                   NotaFiscalChaveDAO notaFiscalChaveDAO,
+                                   WsPedidoErp wsPedidoErp,
+                                   WsNotaErp wsNotaErp) {
         this.pedidoDAO = pedidoDAO;
         this.pedidoItensDAO = pedidoItensDAO;
         this.pedidoSerieDAO = pedidoSerieDAO;
         this.hubDAO = hubDAO;
         this.pedidoErpDAO = pedidoErpDAO;
         this.notaFiscalChaveDAO = notaFiscalChaveDAO;
+        this.wsPedidoErp = wsPedidoErp;
+        this.wsNotaErp = wsNotaErp;
     }
 
     /**
@@ -129,7 +135,7 @@ public class IntegradorPedidoService {
         atribuirSequenciaSapiens(pedido.getCodigo(), itens);
 
         // Gera pedido no Sapiens
-        String retorno = WsPedidoErp.gerarPedidoSapiens(pedido, itens);
+        String retorno = wsPedidoErp.gerarPedidoSapiens(pedido, itens);
         String numPedStr = WsSapiensBase.extrairValorTag(retorno, "numPed");
         String statusRetorno = WsSapiensBase.extrairValorTag(retorno, "retorno");
         String msgRet = WsSapiensBase.extrairValorTag(retorno, "msgRet");
@@ -248,7 +254,7 @@ public class IntegradorPedidoService {
             return;
         }
 
-        String retornoNota = WsNotaErp.gerarNotasSapiens(pedido, itens, series);
+        String retornoNota = wsNotaErp.gerarNotasSapiens(pedido, itens, series);
         String numNfv = WsSapiensBase.extrairValorTag(retornoNota, "numNfv");
         String mensagemRetorno = WsSapiensBase.extrairValorTag(retornoNota, "mensagemRetorno");
         String retorno = WsSapiensBase.extrairValorTag(retornoNota, "retorno");

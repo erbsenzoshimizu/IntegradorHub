@@ -1,7 +1,7 @@
 package br.com.erbs.integradorhub.service;
 
 import br.com.erbs.integradorhub.bean.NotaComprova;
-import br.com.erbs.integradorhub.bean.ZapStatus;
+import br.com.erbs.integradorhub.webservice.ZapStatus;
 import br.com.erbs.integradorhub.dao.NotaComprovaDAO;
 import br.com.erbs.integradorhub.util.ConfigLoader;
 import br.com.erbs.integradorhub.webservice.ConnectZapClient;
@@ -41,9 +41,11 @@ public class IntegradorComprovaService {
     private final AtomicBoolean processando = new AtomicBoolean(false);
 
     private final NotaComprovaDAO notaComprovaDAO;
+    private final ConnectZapClient connectZapClient;
 
-    public IntegradorComprovaService(NotaComprovaDAO notaComprovaDAO) {
+    public IntegradorComprovaService(NotaComprovaDAO notaComprovaDAO, ConnectZapClient connectZapClient) {
         this.notaComprovaDAO = notaComprovaDAO;
+        this.connectZapClient = connectZapClient;
     }
 
     private enum Resultado {
@@ -123,7 +125,7 @@ public class IntegradorComprovaService {
 
         ZapStatus status;
         try {
-            status = ConnectZapClient.enviarTexto(telefone, mensagem);
+            status = connectZapClient.enviarTexto(telefone, mensagem);
         } catch (Exception e) {
             logger.warn("Falha técnica ao enviar comprova da nota {} para {}: {}", nota.getNota(), telefone, e.getMessage());
             registrarTentativaComFalha(nota);
@@ -190,7 +192,7 @@ public class IntegradorComprovaService {
         }
         try {
             Thread.sleep(200);
-            ConnectZapClient.enviarTexto(backupPhone, mensagem);
+            connectZapClient.enviarTexto(backupPhone, mensagem);
             Thread.sleep(200);
         } catch (Exception e) {
             logger.warn("Erro no envio da cópia backup: {}", e.getMessage());

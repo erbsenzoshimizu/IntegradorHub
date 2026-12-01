@@ -23,14 +23,13 @@ IntegradorHub/
 │   ├── src/main/java/br/com/erbs/integradorhub/
 │   │   ├── IntegradorApplication.java   — @SpringBootApplication + @EnableScheduling
 │   │   ├── config/                      — IntegradorConfig (@Bean DataSource, Jdbi, DAOs, TaskScheduler)
-│   │   ├── bean/                        — Pedido, PedidoItens, PedidoSerie, Hub
+│   │   ├── bean/                        — entidades de domínio (Pedido, PedidoItens, PedidoSerie, Hub, NotaComprova, ManutencaoPr0)
 │   │   ├── conexao/                     — JdbiFactory (static holder, Jdbi injetado pelo Spring)
 │   │   ├── dao/                         — DAOs JDBI3 (Pedido, PedidoItens, PedidoSerie, Hub, PedidoErp, NotaFiscalChave, NotaFiscalSaida)
 │   │   ├── processador/                 — ProcessadorXml (XML NFC-e)
 │   │   ├── service/                     — IntegradorService (@Service + 4x @Scheduled 10s), IntegradorPedidoService (@Service, 3 ciclos: pedidos→notas→chaves)
-│   │   ├── util/                        — ConfigLoader
-│   │   ├── utilitarios/                 — FileUtil, DataUtil
-│   │   └── webservice/                  — WsSapiensBase, WsPedidoErp, WsNotaErp, WebServiceSDE (SAAJ jakarta.*)
+│   │   ├── util/                        — ConfigLoader, FileUtil, DataUtil
+│   │   └── webservice/                  — clients SOAP como beans (WsSapiensBase, WsPedidoErp, WsNotaErp, WebServiceSDE), ConnectZapClient + DTOs zap (ZapSend, ZapSendGrupo, ZapStatus)
 │   └── src/main/resources/
 │       ├── application.properties       — config Spring Boot (headless, graceful shutdown)
 │       ├── integrador_config.properties — credenciais e configurações de negócio (NUNCA commitar)

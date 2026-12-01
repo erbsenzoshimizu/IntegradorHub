@@ -7,6 +7,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -20,6 +21,7 @@ import java.util.Locale;
  * Operação: GravarNotasFiscaisSaida
  * Endpoint: sapiens_Synccom_senior_g5_co_mcm_ven_notafiscal
  */
+@Component
 public class WsNotaErp extends WsSapiensBase {
 
     private static final Logger logger = LoggerFactory.getLogger(WsNotaErp.class);
@@ -34,7 +36,7 @@ public class WsNotaErp extends WsSapiensBase {
         return fmt.format(valor);
     }
 
-    public static String gerarNotasSapiens(Pedido pedido, List<PedidoItens> pedidoItens, List<PedidoSerie> series) throws Exception {
+    public String gerarNotasSapiens(Pedido pedido, List<PedidoItens> pedidoItens, List<PedidoSerie> series) throws Exception {
         String dataEmissao = new SimpleDateFormat(DATE_FORMAT).format(new Date());
 
         SOAPMessage message = criarMensagem();

@@ -2,7 +2,7 @@ package br.com.erbs.integradorhub.service;
 
 import br.com.erbs.integradorhub.processador.ProcessadorXml;
 import br.com.erbs.integradorhub.util.ConfigLoader;
-import br.com.erbs.integradorhub.utilitarios.FileUtil;
+import br.com.erbs.integradorhub.util.FileUtil;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,9 +50,11 @@ public class IntegradorService {
 
     // serviço de integração de pedidos e notas com o Sapiens
     private final IntegradorPedidoService integradorPedidoService;
+    private final ProcessadorXml processadorXml;
 
-    public IntegradorService(IntegradorPedidoService integradorPedidoService) {
+    public IntegradorService(IntegradorPedidoService integradorPedidoService, ProcessadorXml processadorXml) {
         this.integradorPedidoService = integradorPedidoService;
+        this.processadorXml = processadorXml;
         carregaParametros();
     }
 
@@ -197,7 +199,7 @@ public class IntegradorService {
 
             try {
                 String destino = Paths.get(autorizarDir, xml.getName()).toString();
-                ProcessadorXml.processarXml(xml.getAbsolutePath(), destino);
+                processadorXml.processarXml(xml.getAbsolutePath(), destino);
                 logger.info("Arquivo processado com sucesso: {}", xml.getName());
             } catch (Exception e) {
                 logger.error("Erro ao processar {}: {}", xml.getName(), e.getMessage(), e);
@@ -236,7 +238,7 @@ public class IntegradorService {
             try {
                 String destinoSucesso = Paths.get(autorizadoDir, xml.getName()).toString();
                 String destinoFalha = Paths.get(rejeitadoDir, xml.getName()).toString();
-                ProcessadorXml.autorizarXml(
+                processadorXml.autorizarXml(
                     xml.getAbsolutePath(), 
                     destinoSucesso, 
                     destinoFalha

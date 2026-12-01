@@ -38,9 +38,11 @@ public class IntegradorManutencaoService {
     private final AtomicBoolean processando = new AtomicBoolean(false);
 
     private final ManutencaoPr0DAO manutencaoPr0DAO;
+    private final ConnectZapClient connectZapClient;
 
-    public IntegradorManutencaoService(ManutencaoPr0DAO manutencaoPr0DAO) {
+    public IntegradorManutencaoService(ManutencaoPr0DAO manutencaoPr0DAO, ConnectZapClient connectZapClient) {
         this.manutencaoPr0DAO = manutencaoPr0DAO;
+        this.connectZapClient = connectZapClient;
     }
 
     /**
@@ -99,7 +101,7 @@ public class IntegradorManutencaoService {
                 String grupo = grupoDoNivel(nivel);
                 String mensagem = montarMensagem(m, qtdreg, nivel);
 
-                ConnectZapClient.enviarTextoGrupo(grupo, mensagem);
+                connectZapClient.enviarTextoGrupo(grupo, mensagem);
                 enviada++;
                 logger.info("Alerta PR0 da manutenção {} enviado ao grupo {} (nível {})", m.getNummnt(), nivel.getDescricao(), qtdreg);
             } catch (Exception e) {

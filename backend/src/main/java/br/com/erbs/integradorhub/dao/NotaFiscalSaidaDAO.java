@@ -1,6 +1,6 @@
 package br.com.erbs.integradorhub.dao;
 
-import br.com.erbs.integradorhub.utilitarios.DataUtil;
+import br.com.erbs.integradorhub.util.DataUtil;
 import org.jdbi.v3.sqlobject.customizer.Bind;
 import org.jdbi.v3.sqlobject.statement.SqlUpdate;
 
